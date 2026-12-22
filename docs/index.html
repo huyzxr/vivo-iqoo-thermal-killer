@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="vi" data-theme="auto">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>vivo/iQOO Thermal Killer v2.9.6-unlock — Mở khóa xung CPU/GPU · @huyzxr</title>
+  <meta name="description" content="Module KernelSU / Magisk / APatch tắt điều khiển nhiệt độ CPU/GPU và mở khóa tùy chỉnh xung nhịp 100% RAM runtime cho vivo/iQOO (Snapdragon · OriginOS). Phiên bản v2.9.6-unlock vá triệt để lỗi soft reboot giả, boost QoS, lưu nhầm snapshot và WALT sched_fmax_cap." />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+      --bg: #f5f5f7;
+      --mesh-1: rgba(0, 122, 255, 0.16);
+      --mesh-2: rgba(255, 94, 58, 0.14);
+      --mesh-3: rgba(175, 82, 222, 0.12);
+
+      --glass: rgba(255, 255, 255, 0.72);
+      --glass-strong: rgba(255, 255, 255, 0.88);
+      --glass-sub: rgba(118, 118, 128, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.82);
+      --nav-bg: rgba(250, 250, 252, 0.76);
+      --shadow: 0 12px 36px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 24px 64px rgba(15, 23, 42, 0.12), 0 4px 14px rgba(15, 23, 42, 0.05);
+
+      --label: #1d1d1f;
+      --label-2: rgba(29, 29, 31, 0.68);
+      --label-3: rgba(29, 29, 31, 0.46);
+      --sep: rgba(60, 60, 67, 0.14);
+
+      --blue: #007aff;
+      --blue-soft: rgba(0, 122, 255, 0.12);
+      --green: #34c759;
+      --green-soft: rgba(52, 199, 89, 0.14);
+      --orange: #ff9500;
+      --orange-soft: rgba(255, 149, 0, 0.14);
+      --red: #ff3b30;
+      --red-soft: rgba(255, 59, 48, 0.13);
+      --purple: #af52de;
+      --purple-soft: rgba(175, 82, 222, 0.13);
+
+      --grad-hero: linear-gradient(112deg, #007aff 0%, #5856d6 48%, #ff5e3a 100%);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root[data-theme="auto"] {
+        --bg: #000000;
+        --mesh-1: rgba(10, 132, 255, 0.24);
+        --mesh-2: rgba(255, 94, 58, 0.19);
+        --mesh-3: rgba(191, 90, 242, 0.18);
+
+        --glass: rgba(28, 28, 32, 0.70);
+        --glass-strong: rgba(38, 38, 44, 0.84);
+        --glass-sub: rgba(120, 120, 128, 0.18);
+        --glass-border: rgba(255, 255, 255, 0.12);
+        --nav-bg: rgba(18, 18, 22, 0.78);
+        --shadow: 0 14px 40px rgba(0, 0, 0, 0.52), 0 1px 2px rgba(0, 0, 0, 0.35);
+        --shadow-lg: 0 28px 72px rgba(0, 0, 0, 0.72);
+
+        --label: #f5f5f7;
+        --label-2: rgba(235, 235, 245, 0.72);
+        --label-3: rgba(235, 235, 245, 0.45);
+        --sep: rgba(84, 84, 88, 0.56);
+
+        --blue: #0a84ff;
+        --blue-soft: rgba(10, 132, 255, 0.20);
+        --green: #30d158;
+        --green-soft: rgba(48, 209, 88, 0.18);
+        --orange: #ff9f0a;
+        --orange-soft: rgba(255, 159, 10, 0.20);
+        --red: #ff453a;
+        --red-soft: rgba(255, 69, 58, 0.20);
+        --purple: #bf5af2;
+        --purple-soft: rgba(191, 90, 242, 0.20);
+
+        --grad-hero: linear-gradient(112deg, #40a9ff 0%, #8f8cff 48%, #ff7a59 100%);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #000000;
+      --mesh-1: rgba(10, 132, 255, 0.24);
+      --mesh-2: rgba(255, 94, 58, 0.19);
+      --mesh-3: rgba(191, 90, 242, 0.18);
+
+      --glass: rgba(28, 28, 32, 0.70);
+      --glass-strong: rgba(38, 38, 44, 0.84);
+      --glass-sub: rgba(120, 120, 128, 0.18);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --nav-bg: rgba(18, 18, 22, 0.78);
+      --shadow: 0 14px 40px rgba(0, 0, 0, 0.52), 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 28px 72px rgba(0, 0, 0, 0.72);
+
+      --label: #f5f5f7;
+      --label-2: rgba(235, 235, 245, 0.72);
+      --label-3: rgba(235, 235, 245, 0.45);
+      --sep: rgba(84, 84, 88, 0.56);
+
+      --blue: #0a84ff;
+      --blue-soft: rgba(10, 132, 255, 0.20);
+      --green: #30d158;
+      --green-soft: rgba(48, 209, 88, 0.18);
+      --orange: #ff9f0a;
+      --orange-soft: rgba(255, 159, 10, 0.20);
+      --red: #ff453a;
+      --red-soft: rgba(255, 69, 58, 0.20);
+      --purple: #bf5af2;
+      --purple-soft: rgba(191, 90, 242, 0.20);
+
+      --grad-hero: linear-gradient(112deg, #40a9ff 0%, #8f8cff 48%, #ff7a59 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--label);
+      min-height: 100vh;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      background-image:
+        radial-gradient(ellipse 65% 45% at 15% -5%, var(--mesh-1), transparent 70%),
+        radial-gradient(ellipse 55% 45% at 88% 8%, var(--mesh-2), transparent 68%),
+        radial-gradient(ellipse 50% 45% at 50% 95%, var(--mesh-3), transparent 70%);
+      background-attachment: fixed;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: saturate(180%) blur(24px);
+      -webkit-backdrop-filter: saturate(180%) blur(24px);
+      background: var(--nav-bg);
+      border-bottom: 1px solid var(--sep);
+    }
+    .nav-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--grad-hero);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 16px;
+      box-shadow: 0 4px 12px rgba(0, 122, 255, 0.28);
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      color: var(--label);
+      cursor: pointer;
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+    .pill-btn:hover { transform: translateY(-1px); }
+    .pill-btn.primary {
+      background: var(--blue);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(0, 122, 255, 0.30);
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 36px 20px 72px;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 28px 0 42px;
+    }
+    .badge-row {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .badge.blue { color: var(--blue); background: var(--blue-soft); border-color: transparent; }
+    .badge.green { color: var(--green); background: var(--green-soft); border-color: transparent; }
+    .badge.purple { color: var(--purple); background: var(--purple-soft); border-color: transparent; }
+
+    h1 {
+      font-size: clamp(32px, 6vw, 54px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+    .grad-text {
+      background: var(--grad-hero);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-sub {
+      max-width: 720px;
+      margin: 0 auto 28px;
+      font-size: clamp(15px, 2.2vw, 18px);
+      color: var(--label-2);
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 16px;
+      font-size: 15px;
+      font-weight: 700;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .cta:hover { transform: translateY(-2px); }
+    .cta-primary {
+      background: var(--grad-hero);
+      color: #fff;
+      box-shadow: 0 12px 30px rgba(0, 122, 255, 0.30);
+    }
+    .cta-secondary {
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin: 12px 0 42px;
+    }
+    .stat-card {
+      padding: 18px 20px;
+      border-radius: 22px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow);
+      backdrop-filter: saturate(170%) blur(22px);
+      -webkit-backdrop-filter: saturate(170%) blur(22px);
+    }
+    .stat-k { font-size: 12px; font-weight: 600; color: var(--label-3); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-v { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin-top: 4px; }
+    .stat-d { font-size: 13px; color: var(--label-2); margin-top: 2px; }
+
+    .section-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 40px 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      padding: 22px;
+      border-radius: 24px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow);
+      backdrop-filter: saturate(170%) blur(24px);
+      -webkit-backdrop-filter: saturate(170%) blur(24px);
+    }
+    .card-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .tag-fix { background: var(--green-soft); color: var(--green); }
+    .tag-perf { background: var(--blue-soft); color: var(--blue); }
+    .tag-safe { background: var(--purple-soft); color: var(--purple); }
+    .card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 8px;
+    }
+    .card p { font-size: 14px; color: var(--label-2); }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--glass-sub);
+    }
+
+    .alert {
+      margin-top: 32px;
+      padding: 20px 22px;
+      border-radius: 22px;
+      background: var(--orange-soft);
+      border: 1px solid rgba(255, 149, 0, 0.35);
+    }
+    .alert h3 {
+      color: var(--orange);
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .alert p { font-size: 14px; color: var(--label); }
+
+    .steps {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+    }
+    .step-num {
+      width: 26px;
+      height: 26px;
+      flex: none;
+      border-radius: 50%;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-weight: 800;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+    }
+
+    .code-block {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      overflow-x: auto;
+      color: var(--label);
+    }
+
+    .author-card {
+      margin-top: 40px;
+      padding: 20px 22px;
+      border-radius: 24px;
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .author-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--grad-hero);
+      object-fit: cover;
+      border: 2px solid var(--glass-border);
+    }
+    .author-name { font-weight: 800; font-size: 16px; }
+    .author-meta { font-size: 13px; color: var(--label-2); }
+
+    footer {
+      text-align: center;
+      margin-top: 44px;
+      font-size: 13px;
+      color: var(--label-3);
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <span class="brand-icon">⚡</span>
+        <span>vivo/iQOO Thermal Killer</span>
+      </div>
+      <div class="nav-actions">
+        <button class="pill-btn" id="themeBtn" type="button" aria-label="Đổi giao diện Sáng/Tối">🌓 Giao diện</button>
+        <a class="pill-btn" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer" target="_blank" rel="noopener">GitHub</a>
+        <a class="pill-btn primary" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.6-unlock/vivo_iqoo_thermal_killer_v2.9.6-unlock.zip">⬇️ Tải v2.9.6</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="badge-row">
+        <span class="badge blue">v2.9.6-unlock · versionCode 35</span>
+        <span class="badge green">100% RAM Runtime · skip_mount</span>
+        <span class="badge purple">KernelSU · APatch · Magisk</span>
+      </div>
+      <h1>Tắt kiểm soát nhiệt độ &amp; <span class="grad-text">Mở khóa xung CPU/GPU</span></h1>
+      <p class="hero-sub">
+        Dành riêng cho thiết bị <strong>vivo / iQOO (OriginOS · Snapdragon)</strong>. Gỡ trọn vẹn các lớp bóp xung hệ thống (<code>thermal-engine</code>, <code>PEM</code>, <code>RSC FAS</code>, <code>msm_performance</code>, <code>WALT fmax_cap</code>) để <strong>3C CPU Manager / Scene / FKM</strong> chỉnh xung tự do 100%, không bị giật ngược.
+      </p>
+      <div class="cta-row">
+        <a class="cta cta-primary" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.6-unlock/vivo_iqoo_thermal_killer_v2.9.6-unlock.zip">
+          ⬇️ Tải Flashable ZIP (v2.9.6-unlock)
+        </a>
+        <a class="cta cta-secondary" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer/blob/main/CHANGELOG.md" target="_blank" rel="noopener">
+          📜 Xem Changelog chi tiết
+        </a>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="stat-card">
+        <div class="stat-k">Khởi chạy daemon</div>
+        <div class="stat-v">&lt; 1 giây</div>
+        <div class="stat-d">Giảm từ ~32s nhờ lock + ps</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-k">Báo giả Soft Reboot</div>
+        <div class="stat-v">0%</div>
+        <div class="stat-d">Xác thực chuẩn PPid == 1</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-k">Phân vùng hệ thống</div>
+        <div class="stat-v">0 sửa đổi</div>
+        <div class="stat-d">100% RAM · sạch Play Integrity</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-k">Bảo vệ sạc &amp; pin</div>
+        <div class="stat-v">Giữ nguyên</div>
+        <div class="stat-d">Không chạm chg / battery / BCL</div>
+      </div>
+    </section>
+
+    <h2 class="section-title">✨ Những cải tiến quan trọng trên v2.9.6-unlock</h2>
+    <section class="grid">
+      <article class="card">
+        <span class="card-tag tag-fix">Fix #1 · Chống reset min_freq</span>
+        <h3>Lọc chuẩn Zygote theo <code>PPid == 1</code></h3>
+        <p>
+          Loại bỏ hoàn toàn lỗi <code>pidof zygote64</code> bắt nhầm tiến trình app con vừa <code>fork</code> khiến daemon báo giả khởi động lại mềm và tự kéo <code>scaling_min_freq</code> / GPU <code>min_freq</code> về mức tối thiểu.
+        </p>
+      </article>
+
+      <article class="card">
+        <span class="card-tag tag-fix">Fix #2 · Chuẩn tần số Boost</span>
+        <h3>Hỗ trợ <code>scaling_boost_frequencies</code></h3>
+        <p>
+          Nạp đầy đủ tần số boost (vd. <code>2.80 GHz</code> &amp; <code>3.01 GHz</code> trên Snapdragon 8s Gen 3), lọc <code>9999999</code> và chỉ đọc dòng plist <code>(</code> trong <code>fla_freq_qos_req</code> — chấm dứt lỗi tưởng 3C là PEM ghi đè rồi kéo ngược xung.
+        </p>
+      </article>
+
+      <article class="card">
+        <span class="card-tag tag-fix">Fix #3 · Chống hỏng Snapshot</span>
+        <h3>Xác nhận 2 chu kỳ sạch liên tiếp</h3>
+        <p>
+          Khi <code>thermal-engine</code> vừa respawn và bóp xung thoáng qua, daemon lập tức chặn, khôi phục mức xung đã lưu và <strong>tuyệt đối không lưu đè</strong> mức bị bóp vào <code>SAVED_CLOCKS</code>.
+        </p>
+      </article>
+
+      <article class="card">
+        <span class="card-tag tag-perf">Tối ưu WALT</span>
+        <h3>Mở trần <code>sched_fmax_cap</code> mỗi chu kỳ</h3>
+        <p>
+          Tự động kiểm tra (0 fork) và mở lại <code>/proc/sys/walt/sched_fmax_cap</code> ngay khi <code>vivosymphonyservice</code> hoặc <code>GameWatch</code> âm thầm hạ trần cụm trung/lớn.
+        </p>
+      </article>
+
+      <article class="card">
+        <span class="card-tag tag-perf">Đa nhân Kernel</span>
+        <h3>Gỡ khóa <code>msm_performance</code> &amp; <code>RSC FAS</code></h3>
+        <p>
+          Hỗ trợ cả đường dẫn kernel mới <code>/sys/kernel/msm_performance</code> lẫn kernel cũ <code>/sys/module/msm_performance</code>, tách riêng cờ nhả sàn <code>cpu_min_freq</code> và khóa chỉ đọc <code>0444</code> cho <code>/sys/rsc/fas</code>.
+        </p>
+      </article>
+
+      <article class="card">
+        <span class="card-tag tag-safe">An toàn hệ thống</span>
+        <h3>100% RAM Runtime &amp; Cập nhật OTA</h3>
+        <p>
+          Bind-mount RAM <code>UtilPlugin</code> + <code>skip_mount</code>, có <code>uninstall.sh</code> dọn sạch và tích hợp <code>update.json</code> cập nhật 1 chạm ngay trong KernelSU / Magisk Manager.
+        </p>
+      </article>
+    </section>
+
+    <h2 class="section-title">🚀 Hướng dẫn cài đặt</h2>
+    <section class="steps">
+      <div class="step">
+        <span class="step-num">1</span>
+        <div>Tải file <strong>vivo_iqoo_thermal_killer_v2.9.6-unlock.zip</strong> từ nút tải ở trên.</div>
+      </div>
+      <div class="step">
+        <span class="step-num">2</span>
+        <div>Mở <strong>KernelSU / KernelSU Next / APatch / Magisk</strong> → <strong>Mô-đun</strong> → <strong>Cài đặt từ bộ nhớ</strong> và chọn file ZIP.</div>
+      </div>
+      <div class="step">
+        <span class="step-num">3</span>
+        <div>Khởi động lại máy để kích hoạt. Kiểm tra nhật ký hoạt động bằng lệnh:</div>
+      </div>
+    </section>
+    <pre class="code-block">su -c "cat /data/adb/modules/vivo_iqoo_thermal_killer/thermal_killer.log"</pre>
+
+    <section class="alert">
+      <h3>⚠️ Lưu ý an toàn khi tắt kiểm soát nhiệt độ</h3>
+      <p>
+        Module gỡ giới hạn nhiệt phần mềm CPU/GPU để đạt hiệu năng tối đa (vẫn giữ nguyên bảo vệ pin/sạc/BCL). Khuyến nghị chỉ mở trần <code>scaling_max_freq</code> và giữ <code>scaling_min_freq</code> ở mặc định (<code>364 / 480 MHz</code>, GPU min <code>255 MHz</code>). Tránh khóa cứng <code>min = max</code> liên tục khi không có tản nhiệt ngoài (sò lạnh).
+      </p>
+    </section>
+
+    <section class="author-card">
+      <div class="author-left">
+        <img class="avatar" src="https://github.com/huyzxr.png?size=128" alt="Avatar huyzxr" onerror="this.style.display='none'" />
+        <div>
+          <div class="author-name">@huyzxr · Tối ưu v2.9.6-unlock</div>
+          <div class="author-meta">Dựa trên nền tảng 酷安: 怎又心存妄想 &amp; OriginHooks · Giấy phép MIT</div>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <a class="pill-btn" href="https://github.com/huyzxr" target="_blank" rel="noopener">Trang GitHub @huyzxr</a>
+        <a class="pill-btn primary" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases" target="_blank" rel="noopener">Tất cả bản phát hành</a>
+      </div>
+    </section>
+
+    <footer>
+      vivo/iQOO Thermal Killer &amp; Clock Unlocker · v2.9.6-unlock · MIT License
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var btn = document.getElementById('themeBtn');
+      var saved = localStorage.getItem('vtk_theme') || 'auto';
+      root.setAttribute('data-theme', saved);
+      function label(t) {
+        return t === 'dark' ? '🌙 Tối' : t === 'light' ? '☀️ Sáng' : '🌓 Tự động';
+      }
+      btn.textContent = label(saved);
+      btn.addEventListener('click', function () {
+        var cur = root.getAttribute('data-theme') || 'auto';
+        var next = cur === 'auto' ? 'dark' : cur === 'dark' ? 'light' : 'auto';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('vtk_theme', next);
+        btn.textContent = label(next);
+      });
+    })();
+  </script>
+</body>
+</html>
