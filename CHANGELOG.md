@@ -1,5 +1,25 @@
 # Lịch sử phiên bản (Changelog)
 
+## v2.9.7-unlock (versionCode 36) — 2026-12-23
+
+### Giữ đúng mức xung bạn chỉnh (3C CPU Manager / Scene / FKM)
+- **Sửa lỗi hạ xung tối đa trong 3C bị nhảy lại max:** bỏ cơ chế "khôi phục toàn bộ xung đã lưu" mỗi khi xóa cooling / dừng daemon. Bản lưu cũ cập nhật chậm (cần 2 chu kỳ sạch) nên mức bạn vừa hạ luôn bị ghi đè bằng mức max.
+- **Mô hình mới:** bản lưu chỉ thay đổi khi app chỉnh xung (`ccc71.st.cpu`, `ccc71.at*`, `com.omarea.vtools`, `com.franco.kernel`, `com.smartpack.kernelmanager`, `com.grarak.kerneladiutor`) đang hiển thị (`oom_score_adj <= 100`) hoặc trong 12s sau khi rời app. Ngoài ra, mọi thay đổi từ thermal / PEM / GameWatch / perf HAL / soft reboot đều bị kéo về đúng bản lưu mỗi chu kỳ.
+- **Sửa lỗi GPU max bị xóa:** trên kgsl, ghi `max_clock_mhz` chính là đặt `thermal_pwrlevel`; bản cũ ghi `thermal_pwrlevel = 0` mỗi chu kỳ nên GPU luôn về 1100 MHz. Nay chỉ xóa cooling device `devfreq-kgsl` / `gpu`; nếu có tiến trình ghi thẳng `thermal_pwrlevel` thì đặt đúng mức người dùng (không phải 0).
+- **Lưu & áp lại cả mức min:** CPU `scaling_min_freq` từng cụm và GPU `min_clock_mhz`; thay chức năng "áp khi khởi động" của 3C. Bỏ `release_stuck_min_boost` (từng reset min người dùng về thấp nhất).
+- Tự chuyển file lưu định dạng cũ sang định dạng mới (`policyN`, `policyN_min`, `gpu_max_mhz`, `gpu_min_mhz`); thiếu khóa → mặc định mở hết (hw min / hw max).
+- Bỏ lớp nhận diện `fla_freq_qos_req` (PEM): việc giữ xung mỗi chu kỳ đã bao phủ.
+- Chống spam log: nếu một nguồn khác giữ trần không ghi đè được, cảnh báo 1 lần rồi chỉ thử lại mỗi 8 chu kỳ.
+
+### Hiệu năng
+- Đọc sysfs bằng builtin `read` (0 fork), cache danh sách cooling device, ngủ bằng `read -t` trên FIFO thay cho `sleep`.
+- Gộp ~11 lệnh `getprop` thành 1; kiểm tra dịch vụ nhiệt mỗi 60s, ngay khi vừa bật màn hình hoặc khi vừa phải kéo xung về.
+- CPU nền đo trên iQOO Z9 Turbo: **~1,8 s → ~0,5 s CPU/phút** (gồm tiến trình con).
+
+### Khác
+- Thêm `action.sh`: nút Hành động hiển thị xung hiện tại / đang áp / đã lưu, dịch vụ nhiệt, nhiệt độ & log; tự khởi động lại tiến trình nền nếu bị dừng.
+- `uninstall.sh` dừng tiến trình nền trước khi dọn dẹp.
+
 ## v2.9.6-unlock (versionCode 35) — 2026-12-22
 
 ### Vá lỗi nghiêm trọng (tương thích hoàn toàn với 3C CPU Manager / Scene)

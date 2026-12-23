@@ -1,7 +1,7 @@
 id=vivo_iqoo_thermal_killer
 name=Tắt điều khiển nhiệt độ & Mở khóa xung CPU/GPU (vivo/iQOO)
-version=v2.9.6-unlock
-versionCode=35
+version=v2.9.7-unlock
+versionCode=36
 author=酷安:怎又心存妄想 · Tối ưu OriginHooks & @huyzxr (VI)
-description=Tắt dịch vụ nhiệt/ép xung (perf2-hal-1-0, poweropt, thermal-engine-v2, vperf, perfservice), gỡ khóa sàn/trần msm_performance trên cả kernel mới (/sys/kernel/msm_performance) & cũ (/sys/module/msm_performance), khóa chỉ đọc vivo RSC FAS, chặn kép com.vivo.pem (UtilPlugin bind-mount RAM + lọc freq_qos chuẩn boost) và mở trần WALT sched_fmax_cap mỗi chu kỳ. v2.9.6: vá lỗi báo giả soft reboot (lọc PPid=1), vá nhận nhầm boost/9999999 là PEM, chống lưu nhầm xung bị thermal bóp (xác nhận 2 chu kỳ) & tối ưu khởi chạy <1s. 100% RAM runtime (skip_mount).
+description=Tắt dịch vụ nhiệt/ép xung (perf2-hal-1-0, poweropt, thermal-engine-v2, vperf, perfservice), xóa cooling CPU/GPU (giữ bảo vệ sạc/pin), gỡ khóa msm_performance, khóa vivo RSC FAS, chặn com.vivo.pem (UtilPlugin bind-mount RAM) & mở trần WALT sched_fmax_cap. v2.9.7: GIỮ ĐÚNG mức xung bạn chỉnh trong 3C/Scene (CPU max/min, GPU max/min) – chỉ app chỉnh xung đang mở mới đổi được, mọi ghi đè khác bị kéo về; tự áp lại sau khởi động; vá lỗi xóa mất GPU max (thermal_pwrlevel); gần 0 fork mỗi chu kỳ; nút Hành động xem trạng thái. 100% RAM runtime (skip_mount).
 updateJson=https://raw.githubusercontent.com/huyzxr/vivo-iqoo-thermal-killer/main/update.json

@@ -11,7 +11,7 @@
 [![License](https://img.shields.io/badge/License-MIT-636366?style=for-the-badge)](LICENSE)
 
 **[🌐 Trang Giới Thiệu (GitHub Pages)](https://huyzxr.github.io/vivo-iqoo-thermal-killer/)** ·
-**[⬇️ Tải Module (.zip) v2.9.6-unlock](https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.6-unlock/vivo_iqoo_thermal_killer_v2.9.6-unlock.zip)** ·
+**[⬇️ Tải Module (.zip) v2.9.7-unlock](https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.7-unlock/vivo_iqoo_thermal_killer_v2.9.7-unlock.zip)** ·
 **[📜 Changelog](CHANGELOG.md)**
 
 </div>
@@ -20,18 +20,26 @@
 
 ## Giới thiệu
 
-**vivo/iQOO Thermal Killer (`v2.9.6-unlock`)** là module **KernelSU / KernelSU Next / APatch / Magisk** giúp gỡ giới hạn nhiệt CPU/GPU và ngăn hệ thống OriginOS/FuntouchOS (`thermal-engine`, `PEM`, `GameWatch RSC FAS`, `msm_performance`, `WALT fmax_cap`) tự ý bóp hoặc ghi đè xung nhịp, giúp **3C CPU Manager**, **Scene**, **FKM** tùy chỉnh tần số tự do và ổn định.
+**vivo/iQOO Thermal Killer (`v2.9.7-unlock`)** là module **KernelSU / KernelSU Next / APatch / Magisk** giúp gỡ giới hạn nhiệt CPU/GPU và ngăn hệ thống OriginOS/FuntouchOS (`thermal-engine`, `PEM`, `GameWatch RSC FAS`, `msm_performance`, `WALT fmax_cap`) tự ý bóp hoặc ghi đè xung nhịp, giúp **3C CPU Manager**, **Scene**, **FKM** tùy chỉnh tần số tự do và ổn định.
 
 - **100% RAM Runtime (`skip_mount`):** Không chỉnh sửa phân vùng `/system` hay `/vendor`, sạch **Play Integrity**, an toàn cho **TempRoot**, khởi động lại sau khi gỡ là về nguyên bản 100%.
 - **Giữ nguyên bảo vệ sạc & pin:** Tự động bỏ qua toàn bộ `cooling_device` liên quan đến `*chg*`, `*charger*`, `*battery*`, `*usb*`, `*bcl*`.
-- **Tiết kiệm pin chờ:** Tuần tra mỗi **4 giây** khi bật màn hình (2 giây trong 45s đầu sau soft reboot) và ngủ **45 giây** khi tắt màn hình.
+- **Tiết kiệm pin chờ:** Tuần tra mỗi **4 giây** khi bật màn hình (2 giây khi đang mở app chỉnh xung), ngủ **45 giây** khi tắt màn hình, gần như không tạo tiến trình con.
 
 ---
 
-## Điểm mới nổi bật trong `v2.9.6-unlock`
+## Điểm mới nổi bật trong `v2.9.7-unlock`
 
-| Hạng mục | Lỗi ở v2.9.5 | Đã vá trong v2.9.6-unlock |
+| Hạng mục | Lỗi ở v2.9.6 | Đã sửa trong v2.9.7-unlock |
 | :--- | :--- | :--- |
+| **Hạ xung trong 3C / Scene bị nhảy lại** | Mỗi lần xóa cooling / dừng daemon, module ép toàn bộ CPU/GPU về bản lưu cũ (thường là mức max) → mức bạn vừa hạ bị ghi đè sau vài giây | Mức xung **chỉ thay đổi khi app chỉnh xung đang mở** (3C, Scene, FKM, SmartPack, Kernel Adiutor; +12s sau khi rời app). Mọi ghi đè khác bị kéo về đúng mức bạn đặt — kể cả khi bạn **hạ** xung |
+| **GPU max bị xóa (`thermal_pwrlevel`)** | Ghi `thermal_pwrlevel = 0` mỗi chu kỳ, trong khi kgsl dùng chính nó để lưu `max_clock_mhz` → GPU luôn bị đẩy về 1100 MHz | Không ghi `thermal_pwrlevel` nữa; bóp GPU của kernel được gỡ qua cooling device `devfreq`/`gpu` |
+| **Xóa cooling → "khôi phục" thừa** | Xóa cooling bị coi là thermal can thiệp → ghi đè toàn bộ xung | Kernel tự nhả trần QoS sau khi `cur_state = 0`, module không ghi gì thêm |
+| **Mức min & áp khi khởi động** | Chỉ lưu `scaling_max_freq`; `scaling_min_freq` bị reset về thấp nhất mỗi lần khởi chạy | Lưu & giữ cả **CPU min/max từng cụm và GPU min/max**, tự áp lại sau boot / soft reboot (3C không cần bật "áp khi khởi động") |
+| **Tốn CPU nền** | ~11 lần `getprop` + nhiều `cat` / `sleep` mỗi 4s (~1,8 s CPU/phút) | Đọc sysfs bằng builtin `read`, ngủ bằng `read -t` trên FIFO, kiểm tra dịch vụ mỗi 60s → **~0,5 s CPU/phút** |
+| **Xem trạng thái** | Phải đọc log bằng root | Nút **Hành động (▶)** trong KernelSU / SukiSU / APatch / Magisk hiển thị xung, dịch vụ, nhiệt độ & log |
+
+--- | :--- | :--- |
 | **Nhận diện soft reboot (`get_zygote_pid`)** | `pidof zygote64 \| awk '{print $1}'` bắt nhầm tiến trình app vừa `fork` → báo giả soft reboot & tự xóa `scaling_min_freq` / GPU `min_freq` | Chỉ nhận tiến trình `zygote64`/`zygote` có **`PPid == 1`** + đường nhanh kiểm tra PID cũ |
 | **Lọc `freq_qos` (`init_valid_freqs`)** | Quên nạp `scaling_boost_frequencies` (`2.80 / 3.01 GHz`), không lọc `9999999` và dòng `cluster_num = 3` → báo giả PEM ghi đè & kéo ngược xung của 3C | Nạp đủ `scaling_available_frequencies` + `scaling_boost_frequencies` + `cpuinfo_{min,max}_freq`, chỉ đọc dòng plist `(` và bỏ `9999999` |
 | **Lưu xung tự chỉnh (`SAVED_CLOCKS`)** | Có thể lưu nhầm mức xung đang bị `thermal-engine` bóp lúc mới respawn | Kiểm tra cờ `COOLING_CLEARED` / `has_active_thermal_throttle` + **xác nhận ổn định 2 chu kỳ sạch** trước khi lưu; tự khôi phục ngay sau khi chặn thermal |
@@ -43,19 +51,20 @@
 ## Cơ chế hoạt động
 
 1. **Dừng dịch vụ nhiệt & ép xung hệ thống:** `thermal-engine`, `thermal-engine-v2`, `poweropt-service`, `vivo-vperf-hal-1-0`, `vendor.perfservice`, `vendor.vivoperfservice`, `perf2-hal-1-0` (không lặp dừng `vendor.thermal-hal` để tránh vòng lặp spawn-kill).
-2. **Xóa trạng thái `cooling_device` CPU/GPU:** Đặt `cur_state = 0` cho CPU/GPU và `thermal_pwrlevel = 0` / `throttling = 0` trên `kgsl-3d0`, **không đụng** tới cooling của sạc/pin/USB/BCL.
+2. **Xóa trạng thái `cooling_device` CPU/GPU:** Đặt `cur_state = 0` cho CPU/GPU (gồm `devfreq-kgsl` / `gpu`) và `throttling = 0` trên `kgsl-3d0` (không ghi `thermal_pwrlevel` để giữ GPU max người dùng đặt), **không đụng** tới cooling của sạc/pin/USB/BCL.
 3. **Gỡ khóa `msm_performance` đa nhân kernel:** Hỗ trợ đồng thời `/sys/kernel/msm_performance/parameters` (GKI 6.1/6.6+) và `/sys/module/msm_performance/parameters` (kernel cũ).
 4. **Chặn kép `com.vivo.pem` & `RSC FAS`:**
    - Bind-mount XML rỗng trên RAM đè lên `com.ueppp.misc.cpu.UtilPlugin/*.xml`.
    - Tắt & khóa chỉ đọc (`0444`) `/sys/rsc/fas/enable`, `/sys/rsc/fas/fla_enable`, `/sys/rsc/fas/fla_min_cap_guarantee`.
    - Theo dõi `/sys/rsc/fas/fla_freq_qos_req` chuẩn bảng tần số (gồm cả tần số boost).
 5. **Giữ trọn trần WALT:** Đặt `/proc/sys/walt/sched_sbt_pause_cpus = 0` và mở khóa `/proc/sys/walt/sched_fmax_cap` mỗi chu kỳ.
+6. **Giữ đúng mức xung người dùng (`/data/adb/.vivo_thermal_killer_clocks`):** Lưu CPU min/max từng cụm + GPU min/max. Chỉ nhận mức mới khi app chỉnh xung đang hiển thị (`oom_score_adj <= 100`) hoặc trong 12s sau khi rời app; ngoài ra mọi thay đổi (thermal, PEM, GameWatch, perf HAL, soft reboot) đều bị kéo về mỗi chu kỳ. Chưa có bản lưu → mặc định mở hết (hw min / hw max).
 
 ---
 
 ## Cài đặt
 
-1. Tải file ZIP phát hành mới nhất: **[vivo_iqoo_thermal_killer_v2.9.6-unlock.zip](https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.6-unlock/vivo_iqoo_thermal_killer_v2.9.6-unlock.zip)**.
+1. Tải file ZIP phát hành mới nhất: **[vivo_iqoo_thermal_killer_v2.9.7-unlock.zip](https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.7-unlock/vivo_iqoo_thermal_killer_v2.9.7-unlock.zip)**.
 2. Mở **KernelSU / KernelSU Next / APatch / Magisk** → mục **Mô-đun** → **Cài đặt từ bộ nhớ** → chọn file ZIP vừa tải.
 3. Khởi động lại thiết bị.
 
@@ -68,7 +77,7 @@ cat /data/adb/modules/vivo_iqoo_thermal_killer/thermal_killer.log
 ```sh
 ./build.sh
 ```
-File ZIP đầu ra nằm tại `dist/vivo_iqoo_thermal_killer_v2.9.6-unlock.zip`.
+File ZIP đầu ra nằm tại `dist/vivo_iqoo_thermal_killer_v2.9.7-unlock.zip`.
 
 ---
 
@@ -84,5 +93,5 @@ File ZIP đầu ra nằm tại `dist/vivo_iqoo_thermal_killer_v2.9.6-unlock.zip`
 ## Tác giả & Ghi công
 
 - Nền tảng gốc: **酷安: 怎又心存妄想** · **OriginHooks**
-- Vá lỗi, tối ưu hóa (`v2.9.6-unlock`), đóng gói & phát hành: **[@huyzxr](https://github.com/huyzxr)**
+- Vá lỗi, tối ưu hóa (`v2.9.7-unlock`), đóng gói & phát hành: **[@huyzxr](https://github.com/huyzxr)**
 - Giấy phép: [MIT License](LICENSE)
