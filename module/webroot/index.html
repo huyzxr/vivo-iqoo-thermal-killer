@@ -128,6 +128,31 @@ body{padding:calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bot
 .sheet .acts button+button{border-left:.5px solid var(--sep);font-weight:600}
 .sheet .acts button.red{color:var(--red)}
 .preview{margin:12px 0 0;padding:10px 14px;border-radius:var(--r-md);background:var(--orange-s);color:var(--orange);font-size:13px;display:none}
+
+/* Nguồn & tác giả */
+.au{display:flex;align-items:center;gap:14px;padding:16px}
+.av{position:relative;width:58px;height:58px;flex:none;border-radius:50%;overflow:hidden;
+  background:linear-gradient(135deg,#FF9F0A,#FF375F);display:grid;place-items:center;color:#fff;font:700 22px/1 inherit;
+  box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--green)}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s var(--ease)}
+.av img.loaded{opacity:1}
+.av.sm{width:40px;height:40px;font-size:16px;box-shadow:none;background:linear-gradient(135deg,#5E5CE6,#0A84FF)}
+.au .tx{flex:1;min-width:0}
+.au .tx b{display:block;font-size:17px;font-weight:700;letter-spacing:-.2px}
+.au .tx .role{display:block;font-size:12.5px;color:var(--t2);margin-top:1px}
+.au .tx .bio{display:block;font-size:13px;color:var(--t2);margin-top:4px;overflow-wrap:anywhere}
+.au .tx .meta{display:block;font-size:11.5px;color:var(--t3);margin-top:4px}
+.au.sub{padding:12px 16px;border-top:.5px solid var(--sep)}
+.au.sub .tx b{font-size:15px;font-weight:600}
+.lk{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;border:0;border-top:.5px solid var(--sep);
+  background:none;color:var(--t1);font:inherit;text-align:left;cursor:pointer}
+.lk:active{background:var(--card-2)}
+.lk .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:15px;flex:none;color:#fff}
+.lk .tx{flex:1;min-width:0}
+.lk .tx b{display:block;font-weight:600;font-size:15px}
+.lk .tx span{display:block;font-size:12.5px;color:var(--t2);margin-top:1px;overflow-wrap:anywhere}
+.lk .chev{color:var(--t3);font-size:18px;flex:none}
+.badge-new{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:var(--r-pill);background:var(--green-s);color:var(--green);font-size:11.5px;font-weight:700;vertical-align:1px}
 </style>
 </head>
 <body>
@@ -190,6 +215,47 @@ body{padding:calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bot
     </div>
     <pre class="log" id="log">…</pre>
   </div>
+
+  <div class="sec">Nguồn &amp; tác giả</div>
+  <div class="card">
+    <div class="au">
+      <div class="av" id="au-av">H<img id="au-img" alt="huyzxr" decoding="async" referrerpolicy="no-referrer"></div>
+      <div class="tx">
+        <b id="au-name">huyzxr</b>
+        <span class="role">Tác giả bản Việt hóa · vá lỗi, tối ưu &amp; phát hành</span>
+        <span class="bio" id="au-bio" style="display:none"></span>
+        <span class="meta" id="au-meta">Avatar tự đồng bộ từ GitHub</span>
+      </div>
+    </div>
+    <div class="au sub">
+      <div class="av sm">酷</div>
+      <div class="tx">
+        <b>酷安: 怎又心存妄想 · OriginHooks</b>
+        <span class="role">Nền tảng gốc của module</span>
+      </div>
+    </div>
+    <button class="lk" data-url="https://github.com/huyzxr">
+      <div class="ic" style="background:#6E7681">👤</div>
+      <div class="tx"><b>GitHub @huyzxr</b><span>github.com/huyzxr</span></div><div class="chev">›</div>
+    </button>
+    <button class="lk" data-url="https://github.com/huyzxr/vivo-iqoo-thermal-killer">
+      <div class="ic" style="background:var(--indigo)">⌘</div>
+      <div class="tx"><b>Mã nguồn</b><span id="src-meta">github.com/huyzxr/vivo-iqoo-thermal-killer</span></div><div class="chev">›</div>
+    </button>
+    <button class="lk" data-url="https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/latest">
+      <div class="ic" style="background:var(--green)">⬇</div>
+      <div class="tx"><b>Bản phát hành <span class="badge-new" id="rel-new" style="display:none">Có bản mới</span></b><span id="rel-meta">Đang kiểm tra…</span></div><div class="chev">›</div>
+    </button>
+    <button class="lk" data-url="https://huyzxr.github.io/vivo-iqoo-thermal-killer/">
+      <div class="ic" style="background:var(--blue)">🌐</div>
+      <div class="tx"><b>Trang giới thiệu</b><span>huyzxr.github.io/vivo-iqoo-thermal-killer</span></div><div class="chev">›</div>
+    </button>
+    <button class="lk" data-url="https://github.com/huyzxr/vivo-iqoo-thermal-killer/blob/main/CHANGELOG.md">
+      <div class="ic" style="background:var(--orange)">📝</div>
+      <div class="tx"><b>Lịch sử thay đổi</b><span>CHANGELOG.md</span></div><div class="chev">›</div>
+    </button>
+  </div>
+  <div class="foot">MIT License · Thông tin tác giả cập nhật trực tiếp từ GitHub khi có mạng.</div>
 </div>
 
 <div id="toast"></div>
@@ -243,7 +309,7 @@ var MOCK_F = {stop_services:1, clear_cooling:1, thermal_lock:1, clock_keep:1, bl
 function mock(cmd){
   if (cmd.indexOf('--status') > 0) {
     var f = Object.keys(MOCK_F).map(function(k){ return 'f_' + k + '=' + MOCK_F[k]; }).join('\n');
-    return 'daemon=12345\nversion=v2.9.9-unlock\n' + f +
+    return 'daemon=12345\nversion=v2.9.10-unlock\n' + f +
       '\nsnap=policy0=2016000 policy0_min=364800 policy3=2803200 policy3_min=480000 policy7=3014400 policy7_min=480000 gpu_max_mhz=1100 gpu_min_mhz=255' +
       '\nsaved=policy0=2016000 policy0_min=364800 policy3=2803200 policy3_min=480000 policy7=3014400 policy7_min=480000 gpu_max_mhz=1100 gpu_min_mhz=255' +
       '\nthermal=IsStatusOverride:true ThermalStatus:0 \ntemp_cpuss-1=78400\ntemp_gpuss-0=66100\ntemp_msm-skin-therm=46800\ntemp_battery=389' +
@@ -251,7 +317,7 @@ function mock(cmd){
       '\nservices=thermal-engine:stopped poweropt-service:stopped vivo-vperf-hal-1-0:stopped vendor.perfservice:stopped vendor.vivoperfservice:stopped\npem_block=3\nfas=0 444';
   }
   var m = cmd.match(/--set (\w+) ([01])/); if (m) { MOCK_F[m[1]] = +m[2]; return 'OK'; }
-  if (cmd.indexOf('tail') === 0) return '[12-24 14:00:48] Khởi chạy v2.9.9-unlock PID=12345\n[12-24 14:00:53] Đã khóa trạng thái nhiệt Android = 0 (thermalservice override-status)';
+  if (cmd.indexOf('tail') === 0) return '[12-24 14:00:48] Khởi chạy v2.9.10-unlock PID=12345\n[12-24 14:00:53] Đã khóa trạng thái nhiệt Android = 0 (thermalservice override-status)';
   return 'OK';
 }
 
@@ -328,6 +394,7 @@ var CLUSTERS = [['policy0', 'Cụm nhỏ · lõi 0–2'], ['policy3', 'Cụm l�
 
 function render(s){
   $('ver').textContent = 'vivo / iQOO · ' + (s.version || '?');
+  if (s.version && s.version !== CUR_VER) { CUR_VER = s.version; showRelease(); }
   var p = $('dpill');
   if (s.daemon) { p.className = 'pill on'; $('dtext').textContent = 'Đang chạy'; }
   else { p.className = 'pill off'; $('dtext').textContent = 'Đã dừng'; }
@@ -431,6 +498,65 @@ $('b-clearlog').onclick = function(){
     exec(SVC + ' --clear-log').then(function(){ loadLog(); toast('Đã xóa nhật ký', 'ok'); });
   });
 };
+
+
+// ---- Nguồn & tác giả (avatar / hồ sơ / bản phát hành đồng bộ trực tiếp từ GitHub)
+var GH_USER = 'huyzxr', GH_REPO = 'huyzxr/vivo-iqoo-thermal-killer';
+var AV_EVERY = 300000, API_EVERY = 1800000, avLast = 0, CUR_VER = '';
+function refreshAvatar(force){
+  var now = Date.now();
+  if (!force && avLast && now - avLast < AV_EVERY) return;
+  avLast = now;
+  var img = $('au-img'), url = 'https://github.com/' + GH_USER + '.png?size=160&_t=' + Math.floor(now / AV_EVERY);
+  img.onload = function(){ img.classList.add('loaded'); };
+  img.onerror = function(){ img.classList.remove('loaded'); };
+  if (img.src !== url) img.src = url;
+}
+function ghCached(path, cb){
+  var key = 'tk_gh_' + path, c = null;
+  try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch(e){}
+  if (c && c.d) cb(c.d);
+  if (c && Date.now() - c.t < API_EVERY) return;
+  if (!window.fetch) return;
+  fetch('https://api.github.com/' + path, {headers:{Accept:'application/vnd.github+json'}, cache:'no-store'})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){ if (!d) return; try { localStorage.setItem(key, JSON.stringify({t:Date.now(), d:d})); } catch(e){} cb(d); })
+    .catch(function(){});
+}
+function verNum(v){ return (String(v || '').match(/\d+/g) || []).map(Number); }
+function newer(a, b){ var x = verNum(a), y = verNum(b); for (var i = 0; i < Math.max(x.length, y.length); i++){ var p = x[i] || 0, q = y[i] || 0; if (p !== q) return p > q; } return false; }
+function showRelease(){
+  var d = showRelease.d; if (!d || !d.tag_name) return;
+  var day = d.published_at ? new Date(d.published_at).toLocaleDateString('vi-VN') : '';
+  var isNew = CUR_VER && newer(d.tag_name, CUR_VER);
+  $('rel-new').style.display = isNew ? 'inline-block' : 'none';
+  $('rel-meta').textContent = 'Mới nhất: ' + d.tag_name + (day ? ' · ' + day : '') + (CUR_VER ? (isNew ? ' · đang dùng ' + CUR_VER : ' · bạn đang dùng bản mới nhất') : '');
+}
+function refreshAuthor(force){
+  refreshAvatar(force);
+  ghCached('users/' + GH_USER, function(u){
+    if (u.name) $('au-name').textContent = u.name + (u.name.toLowerCase() !== GH_USER ? ' (@' + GH_USER + ')' : '');
+    if (u.bio) { $('au-bio').textContent = u.bio; $('au-bio').style.display = 'block'; }
+    $('au-meta').textContent = (u.public_repos != null ? u.public_repos + ' repo · ' : '') + (u.followers != null ? u.followers + ' người theo dõi · ' : '') + 'avatar tự đồng bộ';
+  });
+  ghCached('repos/' + GH_REPO, function(r){
+    $('src-meta').textContent = '★ ' + (r.stargazers_count || 0) + ' · ' + (r.forks_count || 0) + ' fork · ' + (r.license && r.license.spdx_id ? r.license.spdx_id : 'MIT');
+  });
+  ghCached('repos/' + GH_REPO + '/releases/latest', function(d){ showRelease.d = d; showRelease(); });
+}
+function openUrl(url){
+  if (!/^https:\/\/[\w.\/-]+$/.test(url)) return;
+  if (!IS_KSU) { window.open(url, '_blank'); return; }
+  exec("am start -a android.intent.action.VIEW -d '" + url + "' >/dev/null 2>&1").then(function(r){
+    if (r.code !== 0) toast('Không mở được liên kết', 'err');
+  });
+}
+Array.prototype.forEach.call(document.querySelectorAll('.lk[data-url]'), function(b){
+  b.onclick = function(){ openUrl(b.getAttribute('data-url')); };
+});
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) { refresh(); refreshAuthor(false); } });
+setInterval(function(){ if (!document.hidden) refreshAvatar(false); }, 60000);
+refreshAuthor(true);
 
 buildFeatures();
 if (!IS_KSU) $('preview').style.display = 'block';

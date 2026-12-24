@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # ============================================================
-# Tắt điều khiển nhiệt độ & Mở khóa tùy chỉnh CPU/GPU v2.9.9-unlock
+# Tắt điều khiển nhiệt độ & Mở khóa tùy chỉnh CPU/GPU v2.9.10-unlock
 # - 100% thao tác RAM (/sys, /proc, bind-mount RAM, stop service) +
 #   skip_mount: KHÔNG đụng phân vùng, khởi động lại là về gốc.
 # - Tắt dịch vụ nhiệt & ép xung hệ thống (perf2-hal-1-0, poweropt,
@@ -8,6 +8,7 @@
 #   vendor.perfservice, vendor.vivoperfservice). Bỏ dừng lặp
 #   vendor.thermal-hal (lazy AIDL HAL) để tránh spawn-kill mỗi 4s.
 # - Tắt & khóa chỉ đọc /sys/rsc/fas/{enable,fla_enable,fla_min_cap_guarantee}.
+# - v2.9.10: WebUI thêm mục Nguồn & tác giả (avatar GitHub tự đồng bộ, báo bản mới).
 # - v2.9.9: WebUI bật/tắt từng tính năng (KernelSU / SukiSU / APatch).
 #   Cấu hình lưu ở /data/adb/.vivo_thermal_killer.conf (giữ khi cập nhật),
 #   áp dụng tức thì qua tín hiệu USR1; tắt tính năng nào là hoàn tác ngay
@@ -36,7 +37,7 @@
 # ============================================================
 
 MODDIR=${0%/*}
-VER="v2.9.9-unlock"
+VER="v2.9.10-unlock"
 LOG="$MODDIR/thermal_killer.log"
 LOCK="$MODDIR/.daemon.lock"
 SAVED_CLOCKS="/data/adb/.vivo_thermal_killer_clocks"

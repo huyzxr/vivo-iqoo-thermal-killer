@@ -1,5 +1,14 @@
 # Lịch sử phiên bản (Changelog)
 
+## v2.9.10-unlock (versionCode 39) — 2026-12-24
+
+### WebUI: Nguồn & tác giả
+- Thêm mục **Nguồn & tác giả** cuối giao diện module.
+- Thẻ tác giả **@huyzxr**: avatar lấy trực tiếp từ GitHub, **tự đồng bộ theo thời gian thực** (làm mới mỗi 5 phút và mỗi lần mở lại WebUI); tên, bio, số repo & người theo dõi lấy từ GitHub API (lưu tạm 30 phút, vẫn hiện bản lưu khi mất mạng).
+- Ghi công nền tảng gốc: **酷安: 怎又心存妄想 · OriginHooks**.
+- Liên kết mở bằng trình duyệt: GitHub @huyzxr, mã nguồn (★ sao / fork / giấy phép), bản phát hành, trang giới thiệu, lịch sử thay đổi.
+- **Tự báo bản mới:** so phiên bản đang cài với bản phát hành mới nhất trên GitHub, hiện nhãn "Có bản mới" khi cần.
+
 ## v2.9.9-unlock (versionCode 38) — 2026-12-24
 
 ### Giao diện WebUI bật/tắt tính năng
