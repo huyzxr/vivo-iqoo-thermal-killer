@@ -14,9 +14,9 @@ rm -f "$OUT_ZIP"
 chmod 0755 "$MOD_DIR/META-INF/com/google/android/update-binary" \
            "$MOD_DIR/customize.sh" "$MOD_DIR/service.sh" "$MOD_DIR/uninstall.sh" "$MOD_DIR/action.sh"
 chmod 0644 "$MOD_DIR/META-INF/com/google/android/updater-script" \
-           "$MOD_DIR/module.prop" "$MOD_DIR/skip_mount"
+           "$MOD_DIR/module.prop" "$MOD_DIR/skip_mount" "$MOD_DIR/webroot/index.html"
 
-(cd "$MOD_DIR" && zip -r9 "$OUT_ZIP" META-INF module.prop customize.sh service.sh uninstall.sh action.sh skip_mount)
+(cd "$MOD_DIR" && zip -r9 "$OUT_ZIP" META-INF module.prop customize.sh service.sh uninstall.sh action.sh skip_mount webroot)
 
 echo "Built: $OUT_ZIP"
 sha256sum "$OUT_ZIP" 2>/dev/null || true

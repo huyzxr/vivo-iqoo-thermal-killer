@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Thermal Killer · vivo/iQOO</title>
+<style>
+/* iOS 18 · Liquid Glass — vivo/iQOO Thermal Killer WebUI (@huyzxr) */
+:root{
+  --pad:16px; --r-xl:22px; --r-lg:16px; --r-md:12px; --r-pill:999px;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --bg:#F2F2F7; --card:#FFFFFF; --card-2:rgba(120,120,128,.08); --sep:rgba(60,60,67,.12);
+  --glass:rgba(255,255,255,.72); --glass-b:rgba(255,255,255,.6);
+  --t1:#000; --t2:rgba(60,60,67,.72); --t3:rgba(60,60,67,.45);
+  --blue:#007AFF; --green:#34C759; --orange:#FF9500; --red:#FF3B30; --indigo:#5856D6; --teal:#30B0C7;
+  --blue-s:rgba(0,122,255,.12); --green-s:rgba(52,199,89,.14); --orange-s:rgba(255,149,0,.14); --red-s:rgba(255,59,48,.12);
+  --switch-off:rgba(120,120,128,.16);
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px -12px rgba(0,0,0,.12);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#000; --card:#1C1C1E; --card-2:rgba(120,120,128,.18); --sep:rgba(84,84,88,.55);
+    --glass:rgba(28,28,30,.72); --glass-b:rgba(255,255,255,.08);
+    --t1:#fff; --t2:rgba(235,235,245,.68); --t3:rgba(235,235,245,.38);
+    --blue:#0A84FF; --green:#30D158; --orange:#FF9F0A; --red:#FF453A; --indigo:#5E5CE6; --teal:#40C8E0;
+    --blue-s:rgba(10,132,255,.18); --green-s:rgba(48,209,88,.18); --orange-s:rgba(255,159,10,.18); --red-s:rgba(255,69,58,.18);
+    --switch-off:rgba(120,120,128,.32);
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--t1);
+  font:15px/1.4 -apple-system,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bottom) + 32px)}
+.wrap{max-width:560px;margin:0 auto;padding:0 var(--pad)}
+
+/* Thanh tiêu đề */
+.top{position:sticky;top:0;z-index:20;margin:0 calc(-1 * var(--pad));padding:10px var(--pad) 12px;
+  background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:.5px solid var(--glass-b)}
+.top-row{display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:22px;
+  background:linear-gradient(135deg,#FF9F0A,#FF375F);box-shadow:0 6px 16px -6px rgba(255,55,95,.6)}
+.title{flex:1;min-width:0}
+.title h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.3px}
+.title p{margin:1px 0 0;font-size:12.5px;color:var(--t2)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:var(--r-pill);
+  font-size:12.5px;font-weight:600;background:var(--card-2);color:var(--t2);white-space:nowrap}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--t3)}
+.pill.on{background:var(--green-s);color:var(--green)} .pill.on .dot{background:var(--green);box-shadow:0 0 0 3px var(--green-s)}
+.pill.off{background:var(--red-s);color:var(--red)} .pill.off .dot{background:var(--red)}
+
+/* Nhóm & thẻ */
+.sec{margin:22px 4px 7px;font-size:13px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.3px}
+.card{background:var(--card);border-radius:var(--r-xl);box-shadow:var(--shadow);overflow:hidden}
+.foot{margin:7px 6px 0;font-size:12.5px;color:var(--t3)}
+
+/* Ô nhiệt độ */
+.temps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px}
+.tile{background:var(--card-2);border-radius:var(--r-md);padding:10px 6px;text-align:center}
+.tile .k{font-size:11.5px;color:var(--t2)}
+.tile .v{font-size:20px;font-weight:700;letter-spacing:-.4px;margin-top:2px;font-variant-numeric:tabular-nums}
+.tile .v small{font-size:12px;font-weight:600;color:var(--t2)}
+.tile.hot .v{color:var(--red)} .tile.warm .v{color:var(--orange)} .tile.cool .v{color:var(--green)}
+
+/* Dòng thông tin */
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:48px}
+.row+.row{border-top:.5px solid var(--sep)}
+.row .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:16px;flex:none;color:#fff}
+.row .tx{flex:1;min-width:0}
+.row .tx b{display:block;font-weight:600;font-size:15px}
+.row .tx span{display:block;font-size:12.5px;color:var(--t2);margin-top:1px}
+.row .val{font-size:14px;color:var(--t2);text-align:right;font-variant-numeric:tabular-nums}
+.clk{padding:0 0 0 16px;font-variant-numeric:tabular-nums}
+.ck{display:flex;align-items:center;gap:12px;padding:11px 16px 11px 0;border-bottom:.5px solid var(--sep)}
+.ck:last-child{border-bottom:0}
+.ck .tx{flex:1;min-width:0}
+.ck .tx b{font-weight:600;font-size:15px}
+.ck .tx b i{font-style:normal;font-weight:400;color:var(--t3);font-size:13px}
+.ck .tx span{display:block;font-size:12.5px;color:var(--t2);margin-top:1px}
+.ck .tx span.diff{color:var(--orange)}
+.ck .cur{flex:none;text-align:right;color:var(--blue);font-weight:700;font-size:19px;letter-spacing:-.3px;line-height:1.1}
+.ck .cur small{display:block;font-size:11px;font-weight:600;color:var(--t3);letter-spacing:0}
+
+/* Công tắc iOS */
+.sw{position:relative;width:51px;height:31px;flex:none}
+.sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+.sw i{position:absolute;inset:0;border-radius:var(--r-pill);background:var(--switch-off);transition:background .25s var(--ease)}
+.sw i::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;
+  box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);transition:transform .3s var(--ease)}
+.sw input:checked+i{background:var(--green)}
+.sw input:checked+i::after{transform:translateX(20px)}
+.sw input:disabled+i{opacity:.5}
+.sw.busy i::after{animation:pulse .8s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.55}}
+
+/* Nút */
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{appearance:none;border:0;border-radius:var(--r-lg);padding:13px 10px;font:600 15px/1.2 inherit;font-family:inherit;
+  background:var(--card);color:var(--blue);box-shadow:var(--shadow);cursor:pointer;transition:transform .15s var(--ease),opacity .15s}
+.btn:active{transform:scale(.97);opacity:.8}
+.btn.red{color:var(--red)} .btn.full{grid-column:1/-1}
+.btn:disabled{opacity:.45}
+
+/* Log */
+.log{margin:0;padding:12px 14px;max-height:300px;overflow:auto;font:11.5px/1.5 ui-monospace,"SF Mono",Menlo,monospace;
+  color:var(--t2);white-space:pre-wrap;word-break:break-word}
+.log-bar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:.5px solid var(--sep)}
+.link{background:none;border:0;color:var(--blue);font:600 14px inherit;font-family:inherit;padding:4px 2px;cursor:pointer}
+.link.red{color:var(--red)}
+
+/* Thông báo & hộp xác nhận */
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translate(-50%,30px);opacity:0;
+  padding:11px 18px;border-radius:var(--r-pill);background:rgba(30,30,32,.92);color:#fff;font-size:14px;font-weight:600;
+  transition:all .35s var(--ease);pointer-events:none;z-index:60;max-width:88vw;text-align:center}
+#toast.show{transform:translate(-50%,0);opacity:1}
+#toast.ok{background:#123820;color:#6EE7A0} #toast.err{background:#3D1214;color:#FF8B84}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:50;padding:24px}
+.sheet-bg.show{display:flex}
+.sheet{background:var(--card);border-radius:18px;max-width:320px;width:100%;overflow:hidden;text-align:center;
+  animation:pop .3s var(--ease)}
+@keyframes pop{from{transform:scale(1.1);opacity:0}}
+.sheet h3{margin:18px 16px 4px;font-size:17px}
+.sheet p{margin:0 16px 16px;font-size:13.5px;color:var(--t2)}
+.sheet .acts{display:grid;grid-template-columns:1fr 1fr;border-top:.5px solid var(--sep)}
+.sheet .acts button{border:0;background:none;padding:13px;font:17px inherit;font-family:inherit;color:var(--blue);cursor:pointer}
+.sheet .acts button+button{border-left:.5px solid var(--sep);font-weight:600}
+.sheet .acts button.red{color:var(--red)}
+.preview{margin:12px 0 0;padding:10px 14px;border-radius:var(--r-md);background:var(--orange-s);color:var(--orange);font-size:13px;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="top-row">
+      <div class="logo">🔥</div>
+      <div class="title">
+        <h1>Thermal Killer</h1>
+        <p id="ver">vivo / iQOO · đang tải…</p>
+      </div>
+      <span class="pill" id="dpill"><span class="dot"></span><span id="dtext">…</span></span>
+    </div>
+  </header>
+
+  <div class="preview" id="preview">Đang xem trước trong trình duyệt — mở từ KernelSU / SukiSU để điều khiển thật.</div>
+
+  <div class="sec">Nhiệt độ</div>
+  <div class="card">
+    <div class="temps">
+      <div class="tile" id="t-cpu"><div class="k">CPU</div><div class="v">–</div></div>
+      <div class="tile" id="t-gpu"><div class="k">GPU</div><div class="v">–</div></div>
+      <div class="tile" id="t-skin"><div class="k">Vỏ máy</div><div class="v">–</div></div>
+      <div class="tile" id="t-bat"><div class="k">Pin</div><div class="v">–</div></div>
+    </div>
+    <div class="row">
+      <div class="ic" style="background:var(--indigo)">🛡️</div>
+      <div class="tx"><b>Trạng thái nhiệt Android</b><span id="thermal-sub">–</span></div>
+      <div class="val" id="thermal-val">–</div>
+    </div>
+    <div class="row">
+      <div class="ic" style="background:var(--teal)">⚙️</div>
+      <div class="tx"><b>Dịch vụ nhiệt hệ thống</b><span id="svc-sub">–</span></div>
+      <div class="val" id="svc-val">–</div>
+    </div>
+  </div>
+
+  <div class="sec">Xung nhịp</div>
+  <div class="card">
+    <div class="clk" id="clk"></div>
+  </div>
+  <div class="foot">Chỉnh xung trong 3C CPU Manager / Scene khi app đang mở — module tự lưu và giữ đúng mức đó.</div>
+
+  <div class="sec">Tính năng</div>
+  <div class="card" id="features"></div>
+  <div class="foot">Bật/tắt có hiệu lực ngay, không cần khởi động lại. Tắt tính năng nào thì module hoàn tác luôn phần đó.</div>
+
+  <div class="sec">Thao tác</div>
+  <div class="btns">
+    <button class="btn" id="b-refresh">↻ Làm mới</button>
+    <button class="btn" id="b-restart">⟲ Khởi động lại nền</button>
+    <button class="btn red full" id="b-reset">Đặt lại mức xung đã lưu</button>
+  </div>
+
+  <div class="sec">Nhật ký</div>
+  <div class="card">
+    <div class="log-bar">
+      <button class="link" id="b-log">Tải lại</button>
+      <button class="link red" id="b-clearlog">Xóa nhật ký</button>
+    </div>
+    <pre class="log" id="log">…</pre>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div class="sheet-bg" id="sheet">
+  <div class="sheet">
+    <h3 id="sh-t"></h3>
+    <p id="sh-p"></p>
+    <div class="acts"><button id="sh-no">Hủy</button><button id="sh-yes" class="red">Đồng ý</button></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+var MOD = '/data/adb/modules/vivo_iqoo_thermal_killer';
+var SVC = 'sh ' + MOD + '/service.sh';
+
+// key → [tiêu đề, mô tả, biểu tượng, màu]
+var FEATURES = [
+  ['stop_services', 'Dừng dịch vụ nhiệt hệ thống', 'thermal-engine, poweropt, perf HAL, vperf. Tắt: bật lại các dịch vụ đã dừng.', '🧊', 'var(--blue)'],
+  ['clear_cooling', 'Gỡ bóp xung của kernel', 'Đưa cooling device CPU/GPU về 0. Luôn giữ bảo vệ sạc / pin / BCL.', '❄️', 'var(--teal)'],
+  ['thermal_lock',  'Khóa trạng thái nhiệt Android', 'Game & GameCube không nhận cảnh báo nhiệt → không tự hạ FPS.', '🛡️', 'var(--indigo)'],
+  ['clock_keep',    'Giữ mức xung đã chỉnh', 'Chỉ 3C / Scene đang mở mới đổi được xung; tự áp lại sau khởi động.', '📌', 'var(--green)'],
+  ['block_pem',     'Chặn vivo PEM', 'Bind-mount RAM UtilPlugin để com.vivo.pem không ghi đè xung CPU.', '🚫', 'var(--orange)'],
+  ['lock_fas',      'Khóa vivo RSC FAS', 'Tắt & khóa FAS/FLA để GameWatch không tự hạ trần CPU.', '🔒', 'var(--red)'],
+  ['unlock_kernel', 'Gỡ trần xung kernel', 'msm_performance, WALT sched_fmax_cap, sched_boost.', '🚀', '#AF52DE']
+];
+
+var $ = function(id){ return document.getElementById(id); };
+var IS_KSU = (typeof ksu !== 'undefined' && ksu && typeof ksu.exec === 'function');
+var busy = {};
+
+// ---- Cầu nối KernelSU (hỗ trợ cả chữ ký exec cũ và mới)
+function exec(cmd, timeoutMs){
+  var TO = timeoutMs || 8000;
+  return new Promise(function(resolve){
+    if (!IS_KSU) { resolve({code:1, stdout:mock(cmd), stderr:'browser'}); return; }
+    var cb = 'tk_cb_' + Date.now() + '_' + Math.floor(Math.random()*1e6), done = false;
+    window[cb] = function(code, out, err){
+      if (done) return; done = true;
+      try { delete window[cb]; } catch(e){ window[cb] = undefined; }
+      resolve({code: parseInt(code, 10) || 0, stdout: out == null ? '' : String(out), stderr: err == null ? '' : String(err)});
+    };
+    try { ksu.exec(cmd, '{}', cb); }
+    catch(e1){ try { ksu.exec(cmd, cb); } catch(e2){ done = true; resolve({code:1, stdout:'', stderr:String(e2)}); } }
+    setTimeout(function(){ if (!done){ done = true; try{ delete window[cb]; }catch(e){} resolve({code:1, stdout:'', stderr:'timeout'}); } }, TO);
+  });
+}
+
+// Dữ liệu mẫu khi mở bằng trình duyệt thường
+var MOCK_F = {stop_services:1, clear_cooling:1, thermal_lock:1, clock_keep:1, block_pem:1, lock_fas:1, unlock_kernel:1};
+function mock(cmd){
+  if (cmd.indexOf('--status') > 0) {
+    var f = Object.keys(MOCK_F).map(function(k){ return 'f_' + k + '=' + MOCK_F[k]; }).join('\n');
+    return 'daemon=12345\nversion=v2.9.9-unlock\n' + f +
+      '\nsnap=policy0=2016000 policy0_min=364800 policy3=2803200 policy3_min=480000 policy7=3014400 policy7_min=480000 gpu_max_mhz=1100 gpu_min_mhz=255' +
+      '\nsaved=policy0=2016000 policy0_min=364800 policy3=2803200 policy3_min=480000 policy7=3014400 policy7_min=480000 gpu_max_mhz=1100 gpu_min_mhz=255' +
+      '\nthermal=IsStatusOverride:true ThermalStatus:0 \ntemp_cpuss-1=78400\ntemp_gpuss-0=66100\ntemp_msm-skin-therm=46800\ntemp_battery=389' +
+      '\ncur_policy0=1497600\ncur_policy3=2188800\ncur_policy7=480000\ncur_gpu=500000000' +
+      '\nservices=thermal-engine:stopped poweropt-service:stopped vivo-vperf-hal-1-0:stopped vendor.perfservice:stopped vendor.vivoperfservice:stopped\npem_block=3\nfas=0 444';
+  }
+  var m = cmd.match(/--set (\w+) ([01])/); if (m) { MOCK_F[m[1]] = +m[2]; return 'OK'; }
+  if (cmd.indexOf('tail') === 0) return '[12-24 14:00:48] Khởi chạy v2.9.9-unlock PID=12345\n[12-24 14:00:53] Đã khóa trạng thái nhiệt Android = 0 (thermalservice override-status)';
+  return 'OK';
+}
+
+function toast(msg, kind){
+  var t = $('toast'); t.textContent = msg; t.className = 'show ' + (kind || '');
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ t.className = ''; }, 2300);
+}
+
+function ask(title, text, yesLabel){
+  return new Promise(function(resolve){
+    $('sh-t').textContent = title; $('sh-p').textContent = text; $('sh-yes').textContent = yesLabel || 'Đồng ý';
+    var bg = $('sheet'); bg.classList.add('show');
+    function close(v){ bg.classList.remove('show'); $('sh-yes').onclick = $('sh-no').onclick = null; resolve(v); }
+    $('sh-yes').onclick = function(){ close(true); };
+    $('sh-no').onclick = function(){ close(false); };
+  });
+}
+
+// ---- Dựng danh sách công tắc
+function buildFeatures(){
+  var box = $('features'); box.innerHTML = '';
+  FEATURES.forEach(function(f){
+    var row = document.createElement('div'); row.className = 'row';
+    row.innerHTML = '<div class="ic"></div><div class="tx"><b></b><span></span></div>' +
+      '<label class="sw"><input type="checkbox"><i></i></label>';
+    var ic = row.querySelector('.ic'); ic.textContent = f[3]; ic.style.background = f[4];
+    row.querySelector('b').textContent = f[1];
+    row.querySelector('span').textContent = f[2];
+    var inp = row.querySelector('input'); inp.id = 'sw-' + f[0]; inp.disabled = true;
+    inp.addEventListener('change', function(){ setFeature(f[0], inp.checked, inp); });
+    box.appendChild(row);
+  });
+}
+
+function setFeature(key, on, inp){
+  if (busy[key]) return;
+  busy[key] = true; inp.parentNode.classList.add('busy');
+  exec(SVC + ' --set ' + key + ' ' + (on ? 1 : 0), 8000).then(function(r){
+    busy[key] = false; inp.parentNode.classList.remove('busy');
+    var out = r.stdout.trim();
+    var name = FEATURES.filter(function(f){ return f[0] === key; })[0][1];
+    if (out.indexOf('OK') === 0) {
+      toast((on ? 'Đã bật: ' : 'Đã tắt: ') + name, on ? 'ok' : '');
+      if (out === 'OK_NODAEMON') setTimeout(function(){ toast('Tiến trình nền chưa chạy — bấm "Khởi động lại nền" để áp dụng', 'err'); }, 2400);
+    } else {
+      inp.checked = !on;
+      toast('Không đổi được: ' + (out || r.stderr || 'lỗi'), 'err');
+    }
+    setTimeout(function(){ refresh(); loadLog(); }, 1500);
+  });
+}
+
+// ---- Trạng thái
+function parseKV(text){
+  var o = {};
+  text.split('\n').forEach(function(l){ var i = l.indexOf('='); if (i > 0) o[l.slice(0, i).trim()] = l.slice(i + 1).trim(); });
+  return o;
+}
+function parseSnap(s){
+  var o = {}; (s || '').split(/\s+/).forEach(function(kv){ var i = kv.indexOf('='); if (i > 0) o[kv.slice(0, i)] = kv.slice(i + 1); });
+  return o;
+}
+function mhz(khz){ var n = parseInt(khz, 10); return isNaN(n) ? '–' : Math.round(n / 1000); }
+function setTemp(id, raw, div, hot, warm){
+  var el = $(id), n = parseInt(raw, 10);
+  el.className = 'tile';
+  if (isNaN(n)) { el.querySelector('.v').textContent = '–'; return; }
+  var c = n / div;
+  el.querySelector('.v').innerHTML = (Math.round(c * 10) / 10).toFixed(c >= 100 ? 0 : 1).replace('.', ',') + '<small>°</small>';
+  el.classList.add(c >= hot ? 'hot' : c >= warm ? 'warm' : 'cool');
+}
+
+var CLUSTERS = [['policy0', 'Cụm nhỏ · lõi 0–2'], ['policy3', 'Cụm lớn · lõi 3–6'], ['policy7', 'Cụm Prime · lõi 7']];
+
+function render(s){
+  $('ver').textContent = 'vivo / iQOO · ' + (s.version || '?');
+  var p = $('dpill');
+  if (s.daemon) { p.className = 'pill on'; $('dtext').textContent = 'Đang chạy'; }
+  else { p.className = 'pill off'; $('dtext').textContent = 'Đã dừng'; }
+
+  setTemp('t-cpu', s['temp_cpuss-1'] || s['temp_cpuss-0'], 1000, 90, 75);
+  setTemp('t-gpu', s['temp_gpuss-0'], 1000, 85, 70);
+  setTemp('t-skin', s['temp_msm-skin-therm'], 1000, 50, 42);
+  setTemp('t-bat', s.temp_battery, 10, 45, 40);
+
+  var th = s.thermal || '', locked = /IsStatusOverride:true/.test(th), st = (th.match(/ThermalStatus:(\d)/) || [])[1];
+  var names = ['Bình thường', 'Nhẹ', 'Vừa', 'Nặng', 'Nguy cấp', 'Khẩn cấp', 'Tắt máy'];
+  $('thermal-val').textContent = st != null ? st + ' · ' + names[+st] : '–';
+  $('thermal-sub').textContent = locked ? 'Đã khóa — game không nhận cảnh báo nhiệt' : 'Không khóa — Android báo trạng thái thật';
+
+  var svc = (s.services || '').split(/\s+/).filter(Boolean);
+  var running = svc.filter(function(x){ return /:running|:restarting/.test(x); });
+  $('svc-val').textContent = svc.length ? (running.length ? running.length + ' đang chạy' : 'Đã dừng hết') : '–';
+  $('svc-sub').textContent = running.length ? running.map(function(x){ return x.split(':')[0]; }).join(', ') : 'thermal-engine, poweropt, perf HAL, vperf';
+
+  var snap = parseSnap(s.snap), saved = parseSnap(s.saved), clk = $('clk');
+  clk.innerHTML = '';
+  function add(name, cur, a1, a2, s1, s2, unit){
+    var applied = a1 + '–' + a2, sv = s1 + '–' + s2, parts = name.split(' · ');
+    var row = document.createElement('div'); row.className = 'ck';
+    var tx = document.createElement('div'); tx.className = 'tx';
+    var b = document.createElement('b'); b.textContent = parts[0];
+    if (parts[1]) { var i = document.createElement('i'); i.textContent = ' · ' + parts[1]; b.appendChild(i); }
+    var sp = document.createElement('span');
+    var diff = applied !== sv && s1 !== '–';
+    sp.className = diff ? 'diff' : '';
+    sp.textContent = diff ? 'Đang áp ' + applied + ' · đã lưu ' + sv : 'Dải ' + applied + ' MHz · khớp mức đã lưu';
+    tx.appendChild(b); tx.appendChild(sp);
+    var c = document.createElement('div'); c.className = 'cur'; c.textContent = cur;
+    var sm = document.createElement('small'); sm.textContent = 'MHz'; c.appendChild(sm);
+    row.appendChild(tx); row.appendChild(c); clk.appendChild(row);
+  }
+  CLUSTERS.forEach(function(c){
+    var k = c[0];
+    add(c[1], mhz(s['cur_' + k]), mhz(snap[k + '_min']), mhz(snap[k]), mhz(saved[k + '_min']), mhz(saved[k]), '');
+  });
+  var g = parseInt(s.cur_gpu, 10);
+  add('GPU Adreno', isNaN(g) ? '–' : Math.round(g / 1e6), snap.gpu_min_mhz || '–', snap.gpu_max_mhz || '–',
+      saved.gpu_min_mhz || '–', saved.gpu_max_mhz || '–', '');
+
+  FEATURES.forEach(function(f){
+    var inp = $('sw-' + f[0]);
+    if (busy[f[0]]) return;
+    inp.disabled = false;
+    inp.checked = s['f_' + f[0]] !== '0';
+  });
+}
+
+var refreshing = false, failCount = 0, loadedOnce = false;
+function refresh(){
+  if (refreshing) return Promise.resolve();
+  refreshing = true;
+  // Lần đầu: timeout ngắn rồi thử lại ngay (root shell của trình quản lý đôi khi treo ở lệnh đầu tiên)
+  return exec(SVC + ' --status', loadedOnce ? 8000 : 3500).then(function(r){
+    refreshing = false;
+    if (!r.stdout.trim()) {
+      failCount++;
+      if (!loadedOnce && failCount < 3) return refresh();
+      if (failCount >= 2) toast('Không đọc được trạng thái (' + (r.stderr || 'lỗi') + ')', 'err');
+      return;
+    }
+    failCount = 0; loadedOnce = true;
+    render(parseKV(r.stdout));
+  });
+}
+
+function loadLog(){
+  return exec('tail -n 80 ' + MOD + '/thermal_killer.log 2>/dev/null').then(function(r){
+    var lines = r.stdout.trim().split('\n').reverse().join('\n');
+    $('log').textContent = lines || '(trống)';
+  });
+}
+
+$('b-refresh').onclick = function(){ refresh().then(loadLog).then(function(){ toast('Đã làm mới', 'ok'); }); };
+$('b-log').onclick = loadLog;
+$('b-restart').onclick = function(){
+  var b = this; b.disabled = true;
+  exec(SVC + ' >/dev/null 2>&1; sleep 2; ' + SVC + ' --status | head -1', 12000).then(function(r){
+    b.disabled = false;
+    toast(/daemon=\d+/.test(r.stdout) ? 'Đã khởi động lại tiến trình nền' : 'Khởi động lại thất bại', /daemon=\d+/.test(r.stdout) ? 'ok' : 'err');
+    refresh(); loadLog();
+  });
+};
+$('b-reset').onclick = function(){
+  ask('Đặt lại mức xung?', 'Xóa mức xung đã lưu và trở về mặc định mở hết (min thấp nhất, max cao nhất của phần cứng). Sau đó bạn có thể chỉnh lại trong 3C.', 'Đặt lại')
+  .then(function(ok){
+    if (!ok) return;
+    exec(SVC + ' --reset-clocks').then(function(r){
+      toast(r.stdout.indexOf('OK') === 0 ? 'Đã đặt lại mức xung' : 'Thất bại', r.stdout.indexOf('OK') === 0 ? 'ok' : 'err');
+      setTimeout(function(){ refresh(); loadLog(); }, 1500);
+    });
+  });
+};
+$('b-clearlog').onclick = function(){
+  ask('Xóa nhật ký?', 'Toàn bộ nhật ký hoạt động của module sẽ bị xóa.', 'Xóa').then(function(ok){
+    if (!ok) return;
+    exec(SVC + ' --clear-log').then(function(){ loadLog(); toast('Đã xóa nhật ký', 'ok'); });
+  });
+};
+
+buildFeatures();
+if (!IS_KSU) $('preview').style.display = 'block';
+refresh().then(loadLog);
+setInterval(function(){ if (!document.hidden) refresh(); }, 4000);
+</script>
+</body>
+</html>

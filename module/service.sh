@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # ============================================================
-# Tắt điều khiển nhiệt độ & Mở khóa tùy chỉnh CPU/GPU v2.9.8-unlock
+# Tắt điều khiển nhiệt độ & Mở khóa tùy chỉnh CPU/GPU v2.9.9-unlock
 # - 100% thao tác RAM (/sys, /proc, bind-mount RAM, stop service) +
 #   skip_mount: KHÔNG đụng phân vùng, khởi động lại là về gốc.
 # - Tắt dịch vụ nhiệt & ép xung hệ thống (perf2-hal-1-0, poweropt,
@@ -8,6 +8,10 @@
 #   vendor.perfservice, vendor.vivoperfservice). Bỏ dừng lặp
 #   vendor.thermal-hal (lazy AIDL HAL) để tránh spawn-kill mỗi 4s.
 # - Tắt & khóa chỉ đọc /sys/rsc/fas/{enable,fla_enable,fla_min_cap_guarantee}.
+# - v2.9.9: WebUI bật/tắt từng tính năng (KernelSU / SukiSU / APatch).
+#   Cấu hình lưu ở /data/adb/.vivo_thermal_killer.conf (giữ khi cập nhật),
+#   áp dụng tức thì qua tín hiệu USR1; tắt tính năng nào là hoàn tác ngay
+#   tính năng đó (bật lại dịch vụ nhiệt, gỡ bind-mount PEM, mở khóa FAS...).
 # - v2.9.8: khóa trạng thái nhiệt Android = 0 (cmd thermalservice
 #   override-status 0) để game / GameCube không nhận cảnh báo CRITICAL dồn
 #   dập từ vendor.thermal-hal rồi tự hạ FPS. Tắt bằng file no_thermal_lock.
@@ -32,7 +36,7 @@
 # ============================================================
 
 MODDIR=${0%/*}
-VER="v2.9.8-unlock"
+VER="v2.9.9-unlock"
 LOG="$MODDIR/thermal_killer.log"
 LOCK="$MODDIR/.daemon.lock"
 SAVED_CLOCKS="/data/adb/.vivo_thermal_killer_clocks"
@@ -46,6 +50,22 @@ FIFO="/dev/.vivo_tk_nap_fifo"
 CPUFREQ=/sys/devices/system/cpu/cpufreq
 KGSL=/sys/class/kgsl/kgsl-3d0
 UEPP_NOOP_XML="/dev/.vivo_tk_uepp_noop.xml"
+CONF="/data/adb/.vivo_thermal_killer.conf"
+STOPPED_LIST="/dev/.vivo_tk_stopped_svcs"
+FAS_ORIG="/dev/.vivo_tk_fas_orig"
+FAS_NODES="/sys/rsc/fas/enable /sys/rsc/fas/fla_enable /sys/rsc/fas/fla_min_cap_guarantee"
+UEPP_DIRS="/system/etc/uepp/plugins/com.ueppp.misc.cpu.UtilPlugin /system_ext/etc/uepp/plugins/com.ueppp.misc.cpu.UtilPlugin /product/etc/uepp/plugins/com.ueppp.misc.cpu.UtilPlugin"
+
+# Tính năng bật/tắt được từ WebUI (1 = bật). Thứ tự = thứ tự ghi vào CONF.
+FEATURE_KEYS="stop_services clear_cooling thermal_lock clock_keep block_pem lock_fas unlock_kernel"
+F_STOP_SERVICES=1
+F_CLEAR_COOLING=1
+F_THERMAL_LOCK=1
+F_CLOCK_KEEP=1
+F_BLOCK_PEM=1
+F_LOCK_FAS=1
+F_UNLOCK_KERNEL=1
+CONF_SIG=""
 
 # App chỉnh xung được phép thay đổi mức xung đã lưu (tên tiến trình chính)
 TUNER_PKGS="ccc71.st.cpu ccc71.at.free ccc71.at ccc71.pmw com.omarea.vtools com.omarea.vboot com.franco.kernel com.grarak.kerneladiutor com.smartpack.kernelmanager"
@@ -72,6 +92,9 @@ TUNER_NAME=""
 STUCK=0
 SVC_CHECK_NOW=0
 THERMAL_LOCKED=0
+RELOAD_REQ=0
+INIT_NOW=0
+STOPPED_SVCS=""
 NAP_FD=0
 LAST_ENF=""
 ENF_DONE=""
@@ -129,6 +152,7 @@ nap_init() {
 }
 
 nap() {
+  [ "$RELOAD_REQ" -eq 1 ] && return 0
   if [ "$NAP_FD" -eq 1 ]; then
     read -t "$1" -u9 _nap 2>/dev/null
   else
@@ -260,6 +284,13 @@ stop_services() {
         setprop ctl.stop "$s" 2>/dev/null
         log "Đã dừng dịch vụ: $s"
         DAEMON_RESPAWNED=1
+        case " $STOPPED_SVCS " in
+          *" $s "*) ;;
+          *)
+            STOPPED_SVCS="${STOPPED_SVCS:+$STOPPED_SVCS }$s"
+            printf '%s\n' $STOPPED_SVCS > "$STOPPED_LIST" 2>/dev/null
+            ;;
+        esac
         ;;
     esac
   done
@@ -361,8 +392,25 @@ unlock_msm_performance() {
 }
 
 # $1 = 1 → chown/chmod lại dù giá trị đã đúng (lần đầu / soft reboot)
+# Lưu giá trị + quyền gốc của FAS (1 lần mỗi lần boot). Node đang ở trạng
+# thái module đã khóa (0444 root) thì bỏ qua — khi gỡ sẽ trả về system 0664.
+save_fas_orig() {
+  [ -f "$FAS_ORIG" ] && return 0
+  : > "$FAS_ORIG" 2>/dev/null || return 0
+  for node in $FAS_NODES; do
+    rd "$node" || continue
+    fas_val="$RV"
+    fas_perm=$(stat -c '%a %u:%g' "$node" 2>/dev/null)
+    case "$fas_perm" in
+      ''|"444 0:0") continue ;;
+    esac
+    echo "$node $fas_val $fas_perm" >> "$FAS_ORIG"
+  done
+}
+
 disable_and_lock_rsc_fas() {
   relock="$1"
+  save_fas_orig
   for node in /sys/rsc/fas/enable /sys/rsc/fas/fla_enable; do
     rd "$node" || continue
     before="$RV"
@@ -457,11 +505,11 @@ ensure_touch_opt() {
 # system_server (mất khi reboot / system_server khởi động lại), không đụng
 # LMh hay ngưỡng tắt máy của phần cứng. Tạo file $MODDIR/no_thermal_lock để tắt.
 lock_thermal_status() {
-  if [ -f "$MODDIR/no_thermal_lock" ]; then
+  if [ "$F_THERMAL_LOCK" -ne 1 ]; then
     if [ "$THERMAL_LOCKED" -ne 2 ]; then
       cmd thermalservice reset >/dev/null 2>&1
       THERMAL_LOCKED=2
-      log "Đã tắt khóa trạng thái nhiệt (có file no_thermal_lock)"
+      log "Đã tắt khóa trạng thái nhiệt Android (thermalservice reset)"
     fi
     return 0
   fi
@@ -649,6 +697,7 @@ tuner_active() {
 # Ghi lại các giá trị đang lệch so với bản lưu; ENF_DONE = mô tả thay đổi
 enforce_saved() {
   ENF_DONE=""
+  ENF_QUIET=""
   for kv in $SAVED_SNAP; do
     k=${kv%%=*}
     v=${kv#*=}
@@ -681,7 +730,13 @@ enforce_saved() {
         [ "$RV" = "$v" ] && continue
         cur="$RV"
         wval "$node" "$v"
-        ENF_DONE="$ENF_DONE ${k}:${cur}->${v}"
+        # Sàn min bị nâng tạm (boost chạm/ứng dụng của vivo, thường là QoS riêng
+        # không ghi đè được) khi không có sự kiện đặc biệt → ghi lặng lẽ, không log
+        if [ "$ENF_QUIET_OK" -eq 1 ] && is_num "$cur" && [ "$cur" -gt "$v" ]; then
+          ENF_QUIET="$ENF_QUIET ${k}"
+        else
+          ENF_DONE="$ENF_DONE ${k}:${cur}->${v}"
+        fi
         ;;
       policy*)
         node="$CPUFREQ/$k/scaling_max_freq"
@@ -696,6 +751,7 @@ enforce_saved() {
 }
 
 manage_clocks() {
+  [ "$F_CLOCK_KEEP" -eq 1 ] || return 0
   build_snap
   [ -n "$SNAP" ] || return 0
 
@@ -730,6 +786,10 @@ manage_clocks() {
     return 0
   fi
 
+  ENF_QUIET_OK=1
+  if [ "$CYCLE" -eq 1 ] || [ "$ZYGOTE_CHANGED" -eq 1 ] || [ "$DAEMON_RESPAWNED" -eq 1 ]; then
+    ENF_QUIET_OK=0
+  fi
   enforce_saved
   [ -n "$ENF_DONE" ] || return 0
   SVC_CHECK_NOW=1
@@ -754,6 +814,130 @@ manage_clocks() {
   LAST_ENF="$ENF_DONE"
 }
 
+# ---------------------------------------------------------------- cấu hình (WebUI)
+
+load_config() {
+  F_STOP_SERVICES=1; F_CLEAR_COOLING=1; F_THERMAL_LOCK=1; F_CLOCK_KEEP=1
+  F_BLOCK_PEM=1; F_LOCK_FAS=1; F_UNLOCK_KERNEL=1
+  if [ -r "$CONF" ]; then
+    while IFS='=' read -r ck cv || [ -n "$ck" ]; do
+      case "$cv" in 0|1) ;; *) continue ;; esac
+      case "$ck" in
+        stop_services) F_STOP_SERVICES=$cv ;;
+        clear_cooling) F_CLEAR_COOLING=$cv ;;
+        thermal_lock)  F_THERMAL_LOCK=$cv ;;
+        clock_keep)    F_CLOCK_KEEP=$cv ;;
+        block_pem)     F_BLOCK_PEM=$cv ;;
+        lock_fas)      F_LOCK_FAS=$cv ;;
+        unlock_kernel) F_UNLOCK_KERNEL=$cv ;;
+      esac
+    done < "$CONF"
+  fi
+  # Tương thích v2.9.8: file no_thermal_lock = tắt khóa trạng thái nhiệt
+  [ -f "$MODDIR/no_thermal_lock" ] && F_THERMAL_LOCK=0
+  CONF_SIG="stop_services=$F_STOP_SERVICES clear_cooling=$F_CLEAR_COOLING thermal_lock=$F_THERMAL_LOCK clock_keep=$F_CLOCK_KEEP block_pem=$F_BLOCK_PEM lock_fas=$F_LOCK_FAS unlock_kernel=$F_UNLOCK_KERNEL"
+}
+
+write_config() {
+  printf '%s\n' $CONF_SIG > "$CONF.tmp" 2>/dev/null && mv "$CONF.tmp" "$CONF" 2>/dev/null
+}
+
+restore_services() {
+  if [ -z "$STOPPED_SVCS" ]; then
+    # Không có danh sách (vd. bị bản cũ dừng): bật lại dịch vụ trong danh sách đang ở trạng thái stopped
+    svc_stop=$(getprop 2>/dev/null | grep -E '^\[init\.svc\.[^]]+\]: \[stopped\]')
+    for s in $SERVICES; do
+      case "$svc_stop" in *"[init.svc.$s]"*) STOPPED_SVCS="${STOPPED_SVCS:+$STOPPED_SVCS }$s" ;; esac
+    done
+    [ -n "$STOPPED_SVCS" ] || return 0
+  fi
+  for s in $STOPPED_SVCS; do
+    start "$s" 2>/dev/null
+    setprop ctl.start "$s" 2>/dev/null
+  done
+  log "Đã bật lại dịch vụ hệ thống:$(printf ' %s' $STOPPED_SVCS)"
+  STOPPED_SVCS=""
+  rm -f "$STOPPED_LIST" 2>/dev/null
+}
+
+restore_uepp() {
+  unmounted=0
+  for udir in $UEPP_DIRS; do
+    [ -d "$udir" ] || continue
+    for xml in "$udir"/*.xml; do
+      [ -e "$xml" ] || continue
+      if grep -Fq " $xml " /proc/mounts 2>/dev/null; then
+        umount "$xml" 2>/dev/null && unmounted=1
+      fi
+    done
+  done
+  if [ "$unmounted" -eq 1 ]; then
+    pem_pids=$(pidof com.vivo.pem 2>/dev/null)
+    for ppid in $pem_pids; do
+      kill "$ppid" 2>/dev/null
+    done
+    log "Đã gỡ chặn com.vivo.pem (bỏ bind-mount UtilPlugin)"
+  fi
+}
+
+restore_fas() {
+  restored_fas=0
+  for fn in $FAS_NODES; do
+    [ -e "$fn" ] || continue
+    fperm=$(stat -c '%a' "$fn" 2>/dev/null)
+    orig=""
+    [ -r "$FAS_ORIG" ] && orig=$(grep -m1 "^$fn " "$FAS_ORIG" 2>/dev/null)
+    if [ -n "$orig" ]; then
+      set -- $orig
+      rd "$fn"
+      [ "$RV" = "$2" ] && [ "$fperm" = "$3" ] && continue
+      chmod 0664 "$fn" 2>/dev/null
+      printf '%s\n' "$2" > "$fn" 2>/dev/null
+      chown "$4" "$fn" 2>/dev/null
+      chmod "$3" "$fn" 2>/dev/null
+      restored_fas=1
+    elif [ "$fperm" = "444" ]; then
+      chown system:system "$fn" 2>/dev/null
+      chmod 0664 "$fn" 2>/dev/null
+      restored_fas=1
+    fi
+  done
+  [ "$restored_fas" -eq 1 ] && log "Đã mở khóa vivo RSC FAS (trả quyền & giá trị gốc)"
+}
+
+# Hoàn tác ngay các tính năng đang tắt (idempotent: chỉ làm khi còn dấu vết)
+apply_disabled_features() {
+  [ "$F_STOP_SERVICES" -eq 1 ] || restore_services
+  [ "$F_THERMAL_LOCK" -eq 1 ] || lock_thermal_status
+  [ "$F_BLOCK_PEM" -eq 1 ] || restore_uepp
+  [ "$F_LOCK_FAS" -eq 1 ] || restore_fas
+}
+
+handle_reload() {
+  RELOAD_REQ=0
+  old_sig="$CONF_SIG"
+  load_config
+  load_saved
+  if [ "$CONF_SIG" != "$old_sig" ]; then
+    log "Đã áp dụng cấu hình: $CONF_SIG"
+  fi
+  [ "$F_THERMAL_LOCK" -eq 1 ] && [ "$THERMAL_LOCKED" -eq 2 ] && THERMAL_LOCKED=0
+  apply_disabled_features
+  STUCK=0
+  LAST_ENF=""
+  PREV_SNAP=""
+  SVC_CHECK_NOW=1
+  INIT_NOW=1
+}
+
+daemon_pid() {
+  DPID=""
+  rd "$LOCK"
+  is_num "$RV" || return 1
+  grep -q -- "--daemon-loop" "/proc/$RV/cmdline" 2>/dev/null || return 1
+  DPID="$RV"
+}
+
 # ---------------------------------------------------------------- vòng lặp
 
 run_cycle() {
@@ -769,26 +953,31 @@ run_cycle() {
   if [ "$CYCLE" -eq 1 ] || [ "$ZYGOTE_CHANGED" -eq 1 ] || [ "$SVC_CHECK_NOW" -eq 1 ] || [ $((CYCLE % SVC_EVERY)) -eq 0 ]; then
     SVC_CHECK_NOW=0
     [ "$ZYGOTE_CHANGED" -eq 1 ] && [ "$THERMAL_LOCKED" -eq 1 ] && THERMAL_LOCKED=0
-    stop_services
-    kill_thermal_engine_v2
+    if [ "$F_STOP_SERVICES" -eq 1 ]; then
+      stop_services
+      kill_thermal_engine_v2
+    fi
     lock_thermal_status
   fi
 
-  if [ "$CYCLE" -eq 1 ] || [ "$ZYGOTE_CHANGED" -eq 1 ]; then
-    disable_uepp_cpu_util_plugin
-    disable_and_lock_rsc_fas 1
-    reset_sched_boost
+  if [ "$CYCLE" -eq 1 ] || [ "$ZYGOTE_CHANGED" -eq 1 ] || [ "$INIT_NOW" -eq 1 ]; then
+    INIT_NOW=0
+    [ "$F_BLOCK_PEM" -eq 1 ] && disable_uepp_cpu_util_plugin
+    [ "$F_LOCK_FAS" -eq 1 ] && disable_and_lock_rsc_fas 1
+    [ "$F_UNLOCK_KERNEL" -eq 1 ] && reset_sched_boost
     prepare_cpu_gpu_nodes
     ensure_touch_opt
   else
-    disable_and_lock_rsc_fas 0
+    [ "$F_LOCK_FAS" -eq 1 ] && disable_and_lock_rsc_fas 0
     [ $((CYCLE % 30)) -eq 0 ] && ensure_touch_opt
   fi
 
-  disable_walt_pause
-  restore_walt_fmax_cap
-  clear_target_cooling
-  unlock_msm_performance
+  if [ "$F_UNLOCK_KERNEL" -eq 1 ]; then
+    disable_walt_pause
+    restore_walt_fmax_cap
+    unlock_msm_performance
+  fi
+  [ "$F_CLEAR_COOLING" -eq 1 ] && clear_target_cooling
   manage_clocks
 }
 
@@ -810,23 +999,100 @@ kill_duplicate_daemons() {
   done
 }
 
-if [ "$1" = "--once" ]; then
-  init_static
-  load_saved
-  run_cycle
-  exit 0
-fi
+# ---------------------------------------------------------------- lệnh cho WebUI
+
+signal_daemon() {
+  if daemon_pid; then
+    kill -USR1 "$DPID" 2>/dev/null && return 0
+  fi
+  return 1
+}
+
+case "$1" in
+  --status)
+    init_static
+    load_config
+    build_snap
+    saved=""
+    [ -r "$SAVED_CLOCKS" ] && saved=$(tr '\n' ' ' < "$SAVED_CLOCKS")
+    if daemon_pid; then echo "daemon=$DPID"; else echo "daemon="; fi
+    echo "version=$VER"
+    for kv in $CONF_SIG; do echo "f_$kv"; done
+    echo "snap=$SNAP"
+    echo "saved=$saved"
+    ov=$(dumpsys thermalservice 2>/dev/null | grep -E -m2 'IsStatusOverride|Thermal Status' | tr -d ' ' | tr '\n' ' ')
+    echo "thermal=$ov"
+    for z in /sys/class/thermal/thermal_zone*; do
+      rd "$z/type"
+      case "$RV" in
+        cpuss-0|cpuss-1|gpuss-0|msm-skin-therm)
+          zt="$RV"; rd "$z/temp"; echo "temp_$zt=$RV" ;;
+      esac
+    done
+    rd /sys/class/power_supply/battery/temp; echo "temp_battery=$RV"
+    for policy in $POLICIES; do rd "$policy/scaling_cur_freq"; echo "cur_${policy##*/}=$RV"; done
+    rd "$KGSL/gpuclk"; echo "cur_gpu=$RV"
+    svc=""
+    for s in thermal-engine poweropt-service vivo-vperf-hal-1-0 vendor.perfservice vendor.vivoperfservice; do
+      st=$(getprop "init.svc.$s"); [ -n "$st" ] && svc="$svc $s:$st"
+    done
+    echo "services=${svc# }"
+    echo "pem_block=$(grep -c 'UtilPlugin' /proc/mounts 2>/dev/null)"
+    rd /sys/rsc/fas/fla_enable; echo "fas=$RV $(stat -c '%a' /sys/rsc/fas/fla_enable 2>/dev/null)"
+    exit 0
+    ;;
+  --set)
+    key="$2"; val="$3"
+    case "$val" in 0|1) ;; *) echo "ERR giá trị không hợp lệ"; exit 1 ;; esac
+    case " $FEATURE_KEYS " in *" $key "*) ;; *) echo "ERR tính năng không hợp lệ"; exit 1 ;; esac
+    load_config
+    [ "$key" = "thermal_lock" ] && [ "$val" = "1" ] && rm -f "$MODDIR/no_thermal_lock"
+    new=""
+    for kv in $CONF_SIG; do
+      k=${kv%%=*}
+      if [ "$k" = "$key" ]; then new="$new $k=$val"; else new="$new $kv"; fi
+    done
+    CONF_SIG=${new# }
+    write_config
+    if signal_daemon; then echo "OK"; else echo "OK_NODAEMON"; fi
+    exit 0
+    ;;
+  --reset-clocks)
+    rm -f "$SAVED_CLOCKS"
+    log "Đã đặt lại mức xung đã lưu về mặc định (từ WebUI)"
+    if signal_daemon; then echo "OK"; else echo "OK_NODAEMON"; fi
+    exit 0
+    ;;
+  --clear-log)
+    : > "$LOG"
+    echo "OK"
+    exit 0
+    ;;
+  --once)
+    init_static
+    load_config
+    load_saved
+    run_cycle
+    exit 0
+    ;;
+esac
 
 if [ "$1" = "--daemon-loop" ]; then
   echo -1000 > /proc/self/oom_score_adj 2>/dev/null
+  trap 'RELOAD_REQ=1' USR1 HUP
   init_static
+  load_config
   load_saved
+  [ -r "$STOPPED_LIST" ] && STOPPED_SVCS=$(tr '\n' ' ' < "$STOPPED_LIST") && STOPPED_SVCS=${STOPPED_SVCS% }
   log "Khởi chạy $VER PID=$$ (bật màn: ${INTERVAL_ON}s | tắt màn: ${INTERVAL_OFF}s)"
   log "Mức xung đang giữ: $SAVED_SNAP"
+  case "$CONF_SIG" in *=0*) log "Tính năng đang tắt:$(for kv in $CONF_SIG; do case $kv in *=0) printf ' %s' "${kv%=0}";; esac; done)" ;; esac
+  apply_disabled_features
   nap_init
   run_cycle
   WAS_OFF=0
   while :; do
+    [ "$RELOAD_REQ" -eq 1 ] && handle_reload
     if is_screen_on; then
       [ "$WAS_OFF" -eq 1 ] && SVC_CHECK_NOW=1
       WAS_OFF=0

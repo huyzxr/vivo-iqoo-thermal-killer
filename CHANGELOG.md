@@ -1,5 +1,22 @@
 # Lịch sử phiên bản (Changelog)
 
+## v2.9.9-unlock (versionCode 38) — 2026-12-24
+
+### Giao diện WebUI bật/tắt tính năng
+- Thêm `webroot/index.html` (nút **Mở** trong KernelSU / SukiSU / APatch): giao diện kiểu iOS, tự sáng/tối, tiếng Việt.
+- Hiển thị: nhiệt độ CPU / GPU / vỏ máy / pin, trạng thái nhiệt Android, dịch vụ nhiệt hệ thống, xung hiện tại · đang áp · đã lưu của từng cụm CPU và GPU; tự làm mới mỗi 4s.
+- **7 công tắc tính năng**, có hiệu lực ngay, không cần khởi động lại:
+  `stop_services` (dừng dịch vụ nhiệt), `clear_cooling` (gỡ bóp xung kernel), `thermal_lock` (khóa trạng thái nhiệt), `clock_keep` (giữ mức xung đã chỉnh), `block_pem` (chặn vivo PEM), `lock_fas` (khóa vivo RSC FAS), `unlock_kernel` (gỡ trần msm_performance / WALT / sched_boost).
+- **Tắt tính năng nào thì hoàn tác luôn phần đó:** bật lại các dịch vụ đã dừng, `cmd thermalservice reset`, gỡ bind-mount UtilPlugin, trả quyền & giá trị gốc cho node FAS.
+- Nút: làm mới, khởi động lại tiến trình nền, đặt lại mức xung đã lưu, xem / xóa nhật ký.
+
+### Tiến trình nền
+- Cấu hình lưu ở `/data/adb/.vivo_thermal_killer.conf`; WebUI gửi `SIGUSR1` để tiến trình nền nạp lại ngay (~1–2s).
+- CLI mới: `service.sh --status`, `--set <tính_năng> <0|1>`, `--reset-clocks`, `--clear-log`.
+- Ghi lại danh sách dịch vụ đã dừng và giá trị gốc của FAS để hoàn tác chính xác.
+- Ẩn cảnh báo lặp lại khi boost chạm của vivo tạm nâng mức min cụm nhỏ (không còn spam log).
+- File `no_thermal_lock` vẫn được hỗ trợ (tương đương `thermal_lock=0`).
+
 ## v2.9.8-unlock (versionCode 37) — 2026-12-24
 
 ### Khóa trạng thái nhiệt Android (chống tụt FPS khi chơi game)

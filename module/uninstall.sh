@@ -14,4 +14,4 @@ for udir in /system/etc/uepp/plugins/com.ueppp.misc.cpu.UtilPlugin /system_ext/e
   done
 done
 cmd thermalservice reset >/dev/null 2>&1
-rm -f /dev/.vivo_tk_uepp_noop.xml /data/adb/.vivo_thermal_killer_clocks 2>/dev/null
+rm -f /dev/.vivo_tk_uepp_noop.xml /dev/.vivo_tk_stopped_svcs /dev/.vivo_tk_fas_orig /data/adb/.vivo_thermal_killer_clocks /data/adb/.vivo_thermal_killer.conf 2>/dev/null
