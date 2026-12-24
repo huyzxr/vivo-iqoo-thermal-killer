@@ -41,6 +41,14 @@ for s in thermal-engine thermal-engine-v2 poweropt-service vivo-vperf-hal-1-0 ve
   [ -n "$st" ] && echo "$s: $st"
 done
 
+ov=$(dumpsys thermalservice 2>/dev/null | grep -m1 "IsStatusOverride" | cut -d: -f2 | tr -d ' ')
+st=$(dumpsys thermalservice 2>/dev/null | grep -m1 "Thermal Status" | cut -d: -f2 | tr -d ' ')
+if [ "$ov" = "true" ]; then
+  echo "Trạng thái nhiệt Android: ĐÃ KHÓA = ${st:-?} (game không nhận cảnh báo nhiệt)"
+else
+  echo "Trạng thái nhiệt Android: không khóa, đang = ${st:-?}"
+fi
+
 echo ""
 echo "-- Nhiệt độ (°C)"
 for z in /sys/class/thermal/thermal_zone*; do

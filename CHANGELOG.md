@@ -1,5 +1,14 @@
 # Lịch sử phiên bản (Changelog)
 
+## v2.9.8-unlock (versionCode 37) — 2026-12-24
+
+### Khóa trạng thái nhiệt Android (chống tụt FPS khi chơi game)
+- **Vấn đề:** `vendor.thermal-hal` (giữ lại để tránh vòng lặp spawn-kill) vẫn báo severity cho framework. Khi CPU dao động quanh ngưỡng 95°C, nó đổi qua lại `NONE ↔ SEVERE` khoảng **39 lần/giây** (đo trên iQOO Z9 Turbo khi chơi Free Fire). Android báo trạng thái **CRITICAL** dồn dập cho game và `com.vivo.gamecube`, khiến chúng tự hạ FPS / giảm tải.
+- **Sửa:** chạy `cmd thermalservice override-status 0` để khóa trạng thái nhiệt framework ở `NONE`. Lệnh được gọi lúc khởi chạy, sau soft reboot và kiểm tra lại mỗi 60s (tự thử lại nếu `system_server` chưa sẵn sàng lúc boot).
+- Chỉ là trạng thái phần mềm trong `system_server`, mất khi khởi động lại; **không** ảnh hưởng LMh hay ngưỡng tự tắt máy của phần cứng.
+- Tắt tính năng: tạo file `/data/adb/modules/vivo_iqoo_thermal_killer/no_thermal_lock` (module tự `cmd thermalservice reset`).
+- Nút Hành động hiển thị trạng thái khóa; `uninstall.sh` chạy `cmd thermalservice reset`.
+
 ## v2.9.7-unlock (versionCode 36) — 2026-12-23
 
 ### Giữ đúng mức xung bạn chỉnh (3C CPU Manager / Scene / FKM)

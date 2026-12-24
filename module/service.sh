@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # ============================================================
-# Tắt điều khiển nhiệt độ & Mở khóa tùy chỉnh CPU/GPU v2.9.7-unlock
+# Tắt điều khiển nhiệt độ & Mở khóa tùy chỉnh CPU/GPU v2.9.8-unlock
 # - 100% thao tác RAM (/sys, /proc, bind-mount RAM, stop service) +
 #   skip_mount: KHÔNG đụng phân vùng, khởi động lại là về gốc.
 # - Tắt dịch vụ nhiệt & ép xung hệ thống (perf2-hal-1-0, poweropt,
@@ -8,6 +8,9 @@
 #   vendor.perfservice, vendor.vivoperfservice). Bỏ dừng lặp
 #   vendor.thermal-hal (lazy AIDL HAL) để tránh spawn-kill mỗi 4s.
 # - Tắt & khóa chỉ đọc /sys/rsc/fas/{enable,fla_enable,fla_min_cap_guarantee}.
+# - v2.9.8: khóa trạng thái nhiệt Android = 0 (cmd thermalservice
+#   override-status 0) để game / GameCube không nhận cảnh báo CRITICAL dồn
+#   dập từ vendor.thermal-hal rồi tự hạ FPS. Tắt bằng file no_thermal_lock.
 # - v2.9.7 — "Giữ xung theo ý người dùng":
 #   + Mức xung (CPU max/min từng cụm, GPU max/min) CHỈ được thay đổi khi
 #     app chỉnh xung (3C CPU Manager, Scene, FKM, SmartPack, Kernel
@@ -29,7 +32,7 @@
 # ============================================================
 
 MODDIR=${0%/*}
-VER="v2.9.7-unlock"
+VER="v2.9.8-unlock"
 LOG="$MODDIR/thermal_killer.log"
 LOCK="$MODDIR/.daemon.lock"
 SAVED_CLOCKS="/data/adb/.vivo_thermal_killer_clocks"
@@ -68,6 +71,7 @@ TUNER_UNTIL=0
 TUNER_NAME=""
 STUCK=0
 SVC_CHECK_NOW=0
+THERMAL_LOCKED=0
 NAP_FD=0
 LAST_ENF=""
 ENF_DONE=""
@@ -446,6 +450,33 @@ ensure_touch_opt() {
   [ "$topt" = "1" ] || setprop sys.game.touch.opt.enable 1 2>/dev/null
 }
 
+# Khóa trạng thái nhiệt Android (ThermalManagerService) ở 0 = NONE.
+# vendor.thermal-hal vẫn chạy và đổi severity liên tục (đo được ~39 lần/giây
+# quanh ngưỡng 95°C) → framework báo CRITICAL dồn dập cho game & GameCube,
+# khiến chúng tự hạ FPS. Override chỉ là trạng thái phần mềm trong
+# system_server (mất khi reboot / system_server khởi động lại), không đụng
+# LMh hay ngưỡng tắt máy của phần cứng. Tạo file $MODDIR/no_thermal_lock để tắt.
+lock_thermal_status() {
+  if [ -f "$MODDIR/no_thermal_lock" ]; then
+    if [ "$THERMAL_LOCKED" -ne 2 ]; then
+      cmd thermalservice reset >/dev/null 2>&1
+      THERMAL_LOCKED=2
+      log "Đã tắt khóa trạng thái nhiệt (có file no_thermal_lock)"
+    fi
+    return 0
+  fi
+  if cmd thermalservice override-status 0 >/dev/null 2>&1; then
+    if [ "$THERMAL_LOCKED" -ne 1 ]; then
+      THERMAL_LOCKED=1
+      log "Đã khóa trạng thái nhiệt Android = 0 (thermalservice override-status)"
+    fi
+  else
+    # system_server chưa sẵn sàng (đang boot) → thử lại ở chu kỳ kế tiếp
+    THERMAL_LOCKED=0
+    SVC_CHECK_NOW=1
+  fi
+}
+
 disable_uepp_cpu_util_plugin() {
   target_dirs="/system/etc/uepp/plugins/com.ueppp.misc.cpu.UtilPlugin /system_ext/etc/uepp/plugins/com.ueppp.misc.cpu.UtilPlugin /product/etc/uepp/plugins/com.ueppp.misc.cpu.UtilPlugin"
   found_xml=""
@@ -737,8 +768,10 @@ run_cycle() {
   # mức xung vẫn được giữ mỗi chu kỳ nên thermal bật lại cũng không bóp được.
   if [ "$CYCLE" -eq 1 ] || [ "$ZYGOTE_CHANGED" -eq 1 ] || [ "$SVC_CHECK_NOW" -eq 1 ] || [ $((CYCLE % SVC_EVERY)) -eq 0 ]; then
     SVC_CHECK_NOW=0
+    [ "$ZYGOTE_CHANGED" -eq 1 ] && [ "$THERMAL_LOCKED" -eq 1 ] && THERMAL_LOCKED=0
     stop_services
     kill_thermal_engine_v2
+    lock_thermal_status
   fi
 
   if [ "$CYCLE" -eq 1 ] || [ "$ZYGOTE_CHANGED" -eq 1 ]; then
