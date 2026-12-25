@@ -1,5 +1,15 @@
 # Lịch sử phiên bản (Changelog)
 
+## v2.9.11-unlock (versionCode 40) — 2026-12-25
+
+### Sửa lỗi chạy trùng tiến trình nền (root TempRoot / `ksud late-load`)
+- **Vấn đề:** khi root bằng `ksud late-load` (TempRoot qua adb), các script module chạy trong môi trường **bỏ qua SIGTERM**, và shell không thể gỡ lại trạng thái này cho tiến trình nền. Ngay sau đó SukiSU gọi `ksud soft-reboot` để kích hoạt Zygisk → `service.sh` chạy lần 2, lệnh `kill` (SIGTERM) không diệt được bản cũ → **2 tiến trình nền chạy song song** (gặp thực tế trên iQOO Z9 Turbo). WebUI chỉ báo nạp lại cho 1 bản nên tắt tính năng có thể không có tác dụng.
+- **Sửa:**
+  - Thay tiến trình nền cũ bằng **SIGKILL** (không thể bị bỏ qua).
+  - **Khóa sở hữu:** mỗi tiến trình nền tự ghi PID vào `.daemon.lock` và kiểm tra lại mỗi chu kỳ (builtin, không fork); có bản mới hơn còn sống → tự thoát; khóa mất/hỏng → giành lại.
+  - Khi quét, chỉ khớp đúng dòng lệnh `sh …/vivo_iqoo_thermal_killer/service.sh --daemon-loop` để không diệt nhầm tiến trình khác.
+  - `uninstall.sh` dừng tiến trình nền bằng SIGKILL và quét mọi bản còn sót.
+
 ## v2.9.10-unlock (versionCode 39) — 2026-12-24
 
 ### WebUI: Nguồn & tác giả

@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # ============================================================
-# Tắt điều khiển nhiệt độ & Mở khóa tùy chỉnh CPU/GPU v2.9.10-unlock
+# Tắt điều khiển nhiệt độ & Mở khóa tùy chỉnh CPU/GPU v2.9.11-unlock
 # - 100% thao tác RAM (/sys, /proc, bind-mount RAM, stop service) +
 #   skip_mount: KHÔNG đụng phân vùng, khởi động lại là về gốc.
 # - Tắt dịch vụ nhiệt & ép xung hệ thống (perf2-hal-1-0, poweropt,
@@ -8,6 +8,7 @@
 #   vendor.perfservice, vendor.vivoperfservice). Bỏ dừng lặp
 #   vendor.thermal-hal (lazy AIDL HAL) để tránh spawn-kill mỗi 4s.
 # - Tắt & khóa chỉ đọc /sys/rsc/fas/{enable,fla_enable,fla_min_cap_guarantee}.
+# - v2.9.11: chống chạy trùng tiến trình nền (SIGKILL + khóa sở hữu) khi root TempRoot / late-load.
 # - v2.9.10: WebUI thêm mục Nguồn & tác giả (avatar GitHub tự đồng bộ, báo bản mới).
 # - v2.9.9: WebUI bật/tắt từng tính năng (KernelSU / SukiSU / APatch).
 #   Cấu hình lưu ở /data/adb/.vivo_thermal_killer.conf (giữ khi cập nhật),
@@ -37,7 +38,7 @@
 # ============================================================
 
 MODDIR=${0%/*}
-VER="v2.9.10-unlock"
+VER="v2.9.11-unlock"
 LOG="$MODDIR/thermal_killer.log"
 LOCK="$MODDIR/.daemon.lock"
 SAVED_CLOCKS="/data/adb/.vivo_thermal_killer_clocks"
@@ -939,6 +940,20 @@ daemon_pid() {
   DPID="$RV"
 }
 
+# Chỉ một tiến trình nền được giữ khóa. Mỗi chu kỳ đọc lại khóa (builtin, 0 fork):
+# có bản mới hơn còn sống → bản này tự thoát; khóa mất/hỏng → giành lại.
+check_owner() {
+  rd "$LOCK"
+  [ "$RV" = "$$" ] && return 0
+  if is_num "$RV" && [ -r "/proc/$RV/cmdline" ] &&
+     grep -q "vivo_iqoo_thermal_killer/service.sh" "/proc/$RV/cmdline" 2>/dev/null &&
+     grep -q -- "--daemon-loop" "/proc/$RV/cmdline" 2>/dev/null; then
+    log "Đã có tiến trình nền mới PID=$RV — PID=$$ tự thoát"
+    exit 0
+  fi
+  echo "$$" > "$LOCK" 2>/dev/null
+}
+
 # ---------------------------------------------------------------- vòng lặp
 
 run_cycle() {
@@ -982,6 +997,8 @@ run_cycle() {
   manage_clocks
 }
 
+# Dùng SIGKILL: tiến trình nền được khởi chạy qua `ksud late-load` (TempRoot qua adb)
+# thừa hưởng trạng thái bỏ qua SIGTERM và shell không thể gỡ lại → `kill` thường không diệt được.
 kill_duplicate_daemons() {
   if [ -r "$LOCK" ]; then
     old_pid=$(cat "$LOCK" 2>/dev/null)
@@ -989,14 +1006,16 @@ kill_duplicate_daemons() {
       old_cmd=$(tr '\0' ' ' < "/proc/$old_pid/cmdline" 2>/dev/null)
       case "$old_cmd" in
         *"vivo_iqoo_thermal_killer/service.sh"*"--daemon-loop"*)
-          kill "$old_pid" 2>/dev/null
+          kill -9 "$old_pid" 2>/dev/null
           ;;
       esac
     fi
   fi
-  for pid in $(ps -ef 2>/dev/null | awk '/vivo_iqoo_thermal_killer\/service\.sh/ && /--daemon-loop/ {print $2}'); do
+  # Chỉ khớp đúng dòng lệnh "sh …/vivo_iqoo_thermal_killer/service.sh --daemon-loop" (2 trường cuối),
+  # tránh diệt nhầm shell khác chỉ tình cờ chứa chuỗi này.
+  for pid in $(ps -ef 2>/dev/null | awk '$NF == "--daemon-loop" && $(NF-1) ~ /vivo_iqoo_thermal_killer\/service\.sh$/ {print $2}'); do
     [ "$pid" = "$$" ] && continue
-    kill "$pid" 2>/dev/null
+    kill -9 "$pid" 2>/dev/null
   done
 }
 
@@ -1080,6 +1099,7 @@ esac
 
 if [ "$1" = "--daemon-loop" ]; then
   echo -1000 > /proc/self/oom_score_adj 2>/dev/null
+  echo "$$" > "$LOCK" 2>/dev/null
   trap 'RELOAD_REQ=1' USR1 HUP
   init_static
   load_config
@@ -1093,6 +1113,7 @@ if [ "$1" = "--daemon-loop" ]; then
   run_cycle
   WAS_OFF=0
   while :; do
+    check_owner
     [ "$RELOAD_REQ" -eq 1 ] && handle_reload
     if is_screen_on; then
       [ "$WAS_OFF" -eq 1 ] && SVC_CHECK_NOW=1
@@ -1113,5 +1134,6 @@ fi
 
 kill_duplicate_daemons
 nohup sh "$0" --daemon-loop </dev/null >/dev/null 2>&1 &
-echo $! > "$LOCK"
-log "Tiến trình nền $VER đang chạy PID=$(cat "$LOCK" 2>/dev/null)"
+NEWPID=$!
+echo "$NEWPID" > "$LOCK"
+log "Tiến trình nền $VER đang chạy PID=$NEWPID"

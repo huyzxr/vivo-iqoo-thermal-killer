@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>vivo/iQOO Thermal Killer v2.9.10-unlock — Mở khóa xung CPU/GPU · @huyzxr</title>
-  <meta name="description" content="Module KernelSU / Magisk / APatch tắt điều khiển nhiệt độ CPU/GPU và mở khóa tùy chỉnh xung nhịp 100% RAM runtime cho vivo/iQOO (Snapdragon · OriginOS). Phiên bản v2.9.10-unlock vá triệt để lỗi soft reboot giả, boost QoS, lưu nhầm snapshot và WALT sched_fmax_cap." />
+  <title>vivo/iQOO Thermal Killer v2.9.11-unlock — Mở khóa xung CPU/GPU · @huyzxr</title>
+  <meta name="description" content="Module KernelSU / Magisk / APatch tắt điều khiển nhiệt độ CPU/GPU và mở khóa tùy chỉnh xung nhịp 100% RAM runtime cho vivo/iQOO (Snapdragon · OriginOS). Phiên bản v2.9.11-unlock vá triệt để lỗi soft reboot giả, boost QoS, lưu nhầm snapshot và WALT sched_fmax_cap." />
   <style>
     :root {
       color-scheme: light dark;
@@ -449,7 +449,7 @@
       <div class="nav-actions">
         <button class="pill-btn" id="themeBtn" type="button" aria-label="Đổi giao diện Sáng/Tối">🌓 Giao diện</button>
         <a class="pill-btn" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer" target="_blank" rel="noopener">GitHub</a>
-        <a class="pill-btn primary" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.10-unlock/vivo_iqoo_thermal_killer_v2.9.10-unlock.zip">⬇️ Tải v2.9.10</a>
+        <a class="pill-btn primary" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.11-unlock/vivo_iqoo_thermal_killer_v2.9.11-unlock.zip">⬇️ Tải v2.9.11</a>
       </div>
     </div>
   </header>
@@ -457,7 +457,7 @@
   <main class="container">
     <section class="hero">
       <div class="badge-row">
-        <span class="badge blue">v2.9.10-unlock · versionCode 39</span>
+        <span class="badge blue">v2.9.11-unlock · versionCode 40</span>
         <span class="badge green">100% RAM Runtime · skip_mount</span>
         <span class="badge purple">KernelSU · APatch · Magisk</span>
       </div>
@@ -466,8 +466,8 @@
         Dành riêng cho thiết bị <strong>vivo / iQOO (OriginOS · Snapdragon)</strong>. Gỡ trọn vẹn các lớp bóp xung hệ thống (<code>thermal-engine</code>, <code>PEM</code>, <code>RSC FAS</code>, <code>msm_performance</code>, <code>WALT fmax_cap</code>) để <strong>3C CPU Manager / Scene / FKM</strong> chỉnh xung tự do 100%, không bị giật ngược.
       </p>
       <div class="cta-row">
-        <a class="cta cta-primary" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.10-unlock/vivo_iqoo_thermal_killer_v2.9.10-unlock.zip">
-          ⬇️ Tải Flashable ZIP (v2.9.10-unlock)
+        <a class="cta cta-primary" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.11-unlock/vivo_iqoo_thermal_killer_v2.9.11-unlock.zip">
+          ⬇️ Tải Flashable ZIP (v2.9.11-unlock)
         </a>
         <a class="cta cta-secondary" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer/blob/main/CHANGELOG.md" target="_blank" rel="noopener">
           📜 Xem Changelog chi tiết
@@ -498,8 +498,16 @@
       </div>
     </section>
 
-    <h2 class="section-title">✨ Những cải tiến quan trọng trên v2.9.10, v2.9.9 &amp; v2.9.8</h2>
+    <h2 class="section-title">✨ Những cải tiến quan trọng trên v2.9.11, v2.9.10 &amp; v2.9.9</h2>
     <section class="grid">
+      <article class="card">
+        <span class="card-tag tag-fix">Mới v2.9.11 · Ổn định</span>
+        <h3>Không còn chạy trùng tiến trình nền</h3>
+        <p>
+          Khi root kiểu TempRoot (<code>ksud late-load</code>), tiến trình nền bỏ qua SIGTERM nên lần chạy lại sau <code>ksud soft-reboot</code> không diệt được bản cũ. Nay dùng <strong>SIGKILL</strong> và <strong>khóa sở hữu</strong>: bản cũ tự thoát khi có bản mới hơn.
+        </p>
+      </article>
+
       <article class="card">
         <span class="card-tag tag-fix">Mới v2.9.10 · Tác giả</span>
         <h3>Nguồn &amp; tác giả ngay trong WebUI</h3>
@@ -577,7 +585,7 @@
     <section class="steps">
       <div class="step">
         <span class="step-num">1</span>
-        <div>Tải file <strong>vivo_iqoo_thermal_killer_v2.9.10-unlock.zip</strong> từ nút tải ở trên.</div>
+        <div>Tải file <strong>vivo_iqoo_thermal_killer_v2.9.11-unlock.zip</strong> từ nút tải ở trên.</div>
       </div>
       <div class="step">
         <span class="step-num">2</span>
@@ -601,7 +609,7 @@
       <div class="author-left">
         <img class="avatar" src="https://github.com/huyzxr.png?size=128" alt="Avatar huyzxr" onerror="this.style.display='none'" />
         <div>
-          <div class="author-name">@huyzxr · Tối ưu v2.9.10-unlock</div>
+          <div class="author-name">@huyzxr · Tối ưu v2.9.11-unlock</div>
           <div class="author-meta">Dựa trên nền tảng 酷安: 怎又心存妄想 &amp; OriginHooks · Giấy phép MIT</div>
         </div>
       </div>
@@ -612,7 +620,7 @@
     </section>
 
     <footer>
-      vivo/iQOO Thermal Killer &amp; Clock Unlocker · v2.9.10-unlock · MIT License
+      vivo/iQOO Thermal Killer &amp; Clock Unlocker · v2.9.11-unlock · MIT License
     </footer>
   </main>
 

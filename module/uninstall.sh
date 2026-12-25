@@ -1,11 +1,15 @@
 #!/system/bin/sh
 MODDIR=${0%/*}
 # Dừng tiến trình nền (nếu còn chạy)
+# (SIGKILL: bản chạy qua ksud late-load bỏ qua SIGTERM)
 pid=$(cat "$MODDIR/.daemon.lock" 2>/dev/null)
 case "$pid" in
   ''|*[!0-9]*) ;;
-  *) grep -q "daemon-loop" "/proc/$pid/cmdline" 2>/dev/null && kill "$pid" 2>/dev/null ;;
+  *) grep -q "daemon-loop" "/proc/$pid/cmdline" 2>/dev/null && kill -9 "$pid" 2>/dev/null ;;
 esac
+for pid in $(ps -ef 2>/dev/null | awk '$NF == "--daemon-loop" && $(NF-1) ~ /vivo_iqoo_thermal_killer\/service\.sh$/ {print $2}'); do
+  kill -9 "$pid" 2>/dev/null
+done
 for udir in /system/etc/uepp/plugins/com.ueppp.misc.cpu.UtilPlugin /system_ext/etc/uepp/plugins/com.ueppp.misc.cpu.UtilPlugin /product/etc/uepp/plugins/com.ueppp.misc.cpu.UtilPlugin; do
   [ -d "$udir" ] || continue
   for xml in "$udir"/*.xml; do

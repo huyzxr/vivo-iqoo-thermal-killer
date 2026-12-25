@@ -309,7 +309,7 @@ var MOCK_F = {stop_services:1, clear_cooling:1, thermal_lock:1, clock_keep:1, bl
 function mock(cmd){
   if (cmd.indexOf('--status') > 0) {
     var f = Object.keys(MOCK_F).map(function(k){ return 'f_' + k + '=' + MOCK_F[k]; }).join('\n');
-    return 'daemon=12345\nversion=v2.9.10-unlock\n' + f +
+    return 'daemon=12345\nversion=v2.9.11-unlock\n' + f +
       '\nsnap=policy0=2016000 policy0_min=364800 policy3=2803200 policy3_min=480000 policy7=3014400 policy7_min=480000 gpu_max_mhz=1100 gpu_min_mhz=255' +
       '\nsaved=policy0=2016000 policy0_min=364800 policy3=2803200 policy3_min=480000 policy7=3014400 policy7_min=480000 gpu_max_mhz=1100 gpu_min_mhz=255' +
       '\nthermal=IsStatusOverride:true ThermalStatus:0 \ntemp_cpuss-1=78400\ntemp_gpuss-0=66100\ntemp_msm-skin-therm=46800\ntemp_battery=389' +
@@ -317,7 +317,7 @@ function mock(cmd){
       '\nservices=thermal-engine:stopped poweropt-service:stopped vivo-vperf-hal-1-0:stopped vendor.perfservice:stopped vendor.vivoperfservice:stopped\npem_block=3\nfas=0 444';
   }
   var m = cmd.match(/--set (\w+) ([01])/); if (m) { MOCK_F[m[1]] = +m[2]; return 'OK'; }
-  if (cmd.indexOf('tail') === 0) return '[12-24 14:00:48] Khởi chạy v2.9.10-unlock PID=12345\n[12-24 14:00:53] Đã khóa trạng thái nhiệt Android = 0 (thermalservice override-status)';
+  if (cmd.indexOf('tail') === 0) return '[12-24 14:00:48] Khởi chạy v2.9.11-unlock PID=12345\n[12-24 14:00:53] Đã khóa trạng thái nhiệt Android = 0 (thermalservice override-status)';
   return 'OK';
 }
 
