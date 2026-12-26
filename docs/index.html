@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="vi" data-theme="auto">
+<html lang="en" data-theme="auto">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>vivo/iQOO Thermal Killer v2.9.15-unlock — Mở khóa xung CPU/GPU · @huyzxr</title>
-  <meta name="description" content="Module KernelSU / Magisk / APatch tắt điều khiển nhiệt độ CPU/GPU và mở khóa tùy chỉnh xung nhịp 100% RAM runtime cho vivo/iQOO (Snapdragon · OriginOS)." />
+  <title>vivo/iQOO Thermal Killer v2.9.15-unlock — CPU/GPU Clock Unlocker · @huyzxr</title>
+  <meta name="description" content="100% RAM runtime KernelSU / Magisk / APatch module that disables CPU/GPU thermal throttling and unlocks full clock tuning for vivo/iQOO (Snapdragon · OriginOS / FuntouchOS)." />
   <style>
     :root {
       color-scheme: light dark;
@@ -605,18 +605,18 @@
       <div class="nav-actions">
         <label class="lang-wrap" title="Language">
           <span>🌐</span>
-          <span id="langLabel">VI</span>
+          <span id="langLabel">EN</span>
           <span class="lang-caret">▾</span>
           <select id="langSelect" aria-label="Language">
-            <option value="vi">🇻🇳 Tiếng Việt</option>
             <option value="en">🇺🇸 English</option>
+            <option value="vi">🇻🇳 Tiếng Việt</option>
             <option value="zh">🇨🇳 简体中文</option>
             <option value="ru">🇷🇺 Русский</option>
           </select>
         </label>
-        <button class="pill-btn" id="themeBtn" type="button" aria-label="Toggle theme">🌓 Tự động</button>
+        <button class="pill-btn" id="themeBtn" type="button" aria-label="Toggle theme">🌓 Auto</button>
         <a class="pill-btn nav-hide-sm" id="navGhLink" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer" target="_blank" rel="noopener">GitHub</a>
-        <a class="pill-btn primary" id="navDlBtn" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.15-unlock/vivo_iqoo_thermal_killer_v2.9.15-unlock.zip">⬇️ Tải v2.9.15</a>
+        <a class="pill-btn primary" id="navDlBtn" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.15-unlock/vivo_iqoo_thermal_killer_v2.9.15-unlock.zip">⬇️ Get v2.9.15</a>
       </div>
     </div>
   </header>
@@ -624,8 +624,8 @@
   <main class="container">
     <section class="hero">
       <div class="lang-bar" role="group" aria-label="Language selector">
-        <button class="lang-chip" type="button" data-lang="vi">🇻🇳 Tiếng Việt</button>
         <button class="lang-chip" type="button" data-lang="en">🇺🇸 English</button>
+        <button class="lang-chip" type="button" data-lang="vi">🇻🇳 Tiếng Việt</button>
         <button class="lang-chip" type="button" data-lang="zh">🇨🇳 简体中文</button>
         <button class="lang-chip" type="button" data-lang="ru">🇷🇺 Русский</button>
       </div>
@@ -676,8 +676,8 @@
 
     <footer>
       <div class="footer-langs" aria-label="Footer language selector">
-        <button type="button" data-lang="vi">Tiếng Việt</button>
         <button type="button" data-lang="en">English</button>
+        <button type="button" data-lang="vi">Tiếng Việt</button>
         <button type="button" data-lang="zh">简体中文</button>
         <button type="button" data-lang="ru">Русский</button>
       </div>
@@ -689,12 +689,12 @@
 
   <script>
     (function () {
-      var LANGS = ['vi', 'en', 'zh', 'ru'];
-      var SHORT = { vi: 'VI', en: 'EN', zh: '中文', ru: 'RU' };
-      var HTML_LANG = { vi: 'vi', en: 'en', zh: 'zh-CN', ru: 'ru' };
+      var LANGS = ['en', 'vi', 'zh', 'ru'];
+      var SHORT = { en: 'EN', vi: 'VI', zh: '中文', ru: 'RU' };
+      var HTML_LANG = { en: 'en', vi: 'vi', zh: 'zh-CN', ru: 'ru' };
       var README_URL = {
-        vi: 'https://github.com/huyzxr/vivo-iqoo-thermal-killer',
-        en: 'https://github.com/huyzxr/vivo-iqoo-thermal-killer/blob/main/README.en.md',
+        en: 'https://github.com/huyzxr/vivo-iqoo-thermal-killer',
+        vi: 'https://github.com/huyzxr/vivo-iqoo-thermal-killer/blob/main/README.vi.md',
         zh: 'https://github.com/huyzxr/vivo-iqoo-thermal-killer/blob/main/README.zh.md',
         ru: 'https://github.com/huyzxr/vivo-iqoo-thermal-killer/blob/main/README.ru.md'
       };
@@ -1160,11 +1160,10 @@
         var fromUrl = getParamLang();
         if (fromUrl) return fromUrl;
         try {
-          var saved = localStorage.getItem('vtk_lang');
+          var saved = localStorage.getItem('vtk_lang_pref');
           if (LANGS.indexOf(saved) >= 0) return saved;
         } catch (e) {}
-        var nav = String(navigator.language || 'vi').toLowerCase().slice(0, 2);
-        return LANGS.indexOf(nav) >= 0 ? nav : 'en';
+        return 'en';
       }
 
       var currentLang = detectLang();
@@ -1191,9 +1190,11 @@
       }
 
       function renderLang(lang, announce) {
-        if (LANGS.indexOf(lang) < 0) lang = 'vi';
+        if (LANGS.indexOf(lang) < 0) lang = 'en';
         currentLang = lang;
-        try { localStorage.setItem('vtk_lang', lang); } catch (e) {}
+        if (announce) {
+          try { localStorage.setItem('vtk_lang_pref', lang); } catch (e) {}
+        }
 
         var d = I18N[lang];
         root.setAttribute('lang', HTML_LANG[lang]);

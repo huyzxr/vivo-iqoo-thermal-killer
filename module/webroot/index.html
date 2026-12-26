@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -190,8 +190,8 @@ body{padding:calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bot
       </div>
       <label class="lang" id="lang-btn" title="Language">🌐
         <select id="lang" aria-label="Language">
-          <option value="vi">Tiếng Việt</option>
           <option value="en">English</option>
+          <option value="vi">Tiếng Việt</option>
           <option value="zh">中文（简体）</option>
           <option value="ru">Русский</option>
         </select>
@@ -325,7 +325,7 @@ var I18N = {
     sec_actions: 'Thao tác', b_refresh: '↻ Làm mới', b_restart: '⟲ Khởi động lại nền', b_reset: 'Đặt lại mức xung đã lưu',
     sec_log: 'Nhật ký', b_log: 'Tải lại', b_clearlog: 'Xóa nhật ký', log_note: '', log_empty: '(trống)',
     sec_about: 'Nguồn & tác giả',
-    au_role: 'Tác giả bản Việt hóa · vá lỗi, tối ưu & phát hành',
+    au_role: 'Tác giả phát triển · vá lỗi, tối ưu & phát hành',
     au_meta_default: 'Avatar tự đồng bộ từ GitHub', orig_role: 'Nền tảng gốc của module',
     lk_src: 'Mã nguồn', lk_rel: 'Bản phát hành', rel_new: 'Có bản mới', rel_checking: 'Đang kiểm tra…',
     lk_site: 'Trang giới thiệu', lk_changelog: 'Lịch sử thay đổi',
@@ -371,7 +371,7 @@ var I18N = {
     sec_actions: 'Actions', b_refresh: '↻ Refresh', b_restart: '⟲ Restart daemon', b_reset: 'Reset saved clocks',
     sec_log: 'Log', b_log: 'Reload', b_clearlog: 'Clear log', log_note: 'The log is written by the module in Vietnamese.', log_empty: '(empty)',
     sec_about: 'Source & author',
-    au_role: 'Vietnamese edition author · fixes, optimization & releases',
+    au_role: 'Maintainer · fixes, optimization & releases',
     au_meta_default: 'Avatar synced live from GitHub', orig_role: 'Original base of the module',
     lk_src: 'Source code', lk_rel: 'Releases', rel_new: 'Update available', rel_checking: 'Checking…',
     lk_site: 'Project page', lk_changelog: 'Changelog',
@@ -417,7 +417,7 @@ var I18N = {
     sec_actions: '操作', b_refresh: '↻ 刷新', b_restart: '⟲ 重启后台进程', b_reset: '重置已保存的频率',
     sec_log: '日志', b_log: '重新加载', b_clearlog: '清除日志', log_note: '日志由模块以越南语记录。', log_empty: '（空）',
     sec_about: '来源与作者',
-    au_role: '越南语版作者 · 修复、优化与发布',
+    au_role: '模块维护者 · 修复、优化与发布',
     au_meta_default: '头像与 GitHub 实时同步', orig_role: '模块原始基础',
     lk_src: '源代码', lk_rel: '发行版', rel_new: '有新版本', rel_checking: '正在检查…',
     lk_site: '项目主页', lk_changelog: '更新日志',
@@ -463,7 +463,7 @@ var I18N = {
     sec_actions: 'Действия', b_refresh: '↻ Обновить', b_restart: '⟲ Перезапустить службу', b_reset: 'Сбросить сохранённые частоты',
     sec_log: 'Журнал', b_log: 'Обновить', b_clearlog: 'Очистить журнал', log_note: 'Журнал ведётся модулем на вьетнамском языке.', log_empty: '(пусто)',
     sec_about: 'Исходники и автор',
-    au_role: 'Автор вьетнамской версии · исправления, оптимизация и релизы',
+    au_role: 'Разработчик сборки · исправления, оптимизация и релизы',
     au_meta_default: 'Аватар синхронизируется с GitHub', orig_role: 'Исходная основа модуля',
     lk_src: 'Исходный код', lk_rel: 'Релизы', rel_new: 'Есть обновление', rel_checking: 'Проверка…',
     lk_site: 'Страница проекта', lk_changelog: 'Список изменений',
@@ -498,17 +498,17 @@ var I18N = {
     src_meta: '★ {s} · форков: {f} · {l}', link_fail: 'Не удалось открыть ссылку', lang_set: 'Язык: русский'
   }
 };
-var LANGS = ['vi', 'en', 'zh', 'ru'];
-var LOCALE = {vi: 'vi-VN', en: 'en-US', zh: 'zh-CN', ru: 'ru-RU'};
+var LANGS = ['en', 'vi', 'zh', 'ru'];
+var LOCALE = {en: 'en-US', vi: 'vi-VN', zh: 'zh-CN', ru: 'ru-RU'};
 var LANG = (function(){
   var s = null; try { s = localStorage.getItem('tk_lang'); } catch(e){}
   if (LANGS.indexOf(s) >= 0) return s;
-  var n = String(navigator.language || 'vi').toLowerCase().slice(0, 2);
+  var n = String(navigator.language || 'en').toLowerCase().slice(0, 2);
   return LANGS.indexOf(n) >= 0 ? n : 'en';
 })();
 function t(key, vars){
   var v = I18N[LANG][key];
-  if (v === undefined) v = I18N.vi[key];
+  if (v === undefined) v = I18N.en[key];
   if (v === undefined) return key;
   if (vars && typeof v === 'string') v = v.replace(/\{(\w+)\}/g, function(m, k){ return vars[k] != null ? vars[k] : m; });
   return v;
@@ -845,7 +845,7 @@ Array.prototype.forEach.call(document.querySelectorAll('.lk[data-url]'), functio
 
 // ---- Áp dụng ngôn ngữ (không cần tải lại trang)
 function applyLang(l, announce){
-  if (LANGS.indexOf(l) < 0) l = 'vi';
+  if (LANGS.indexOf(l) < 0) l = 'en';
   LANG = l;
   try { localStorage.setItem('tk_lang', l); } catch(e){}
   document.documentElement.lang = LOCALE[l];

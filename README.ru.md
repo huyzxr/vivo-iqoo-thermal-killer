@@ -2,7 +2,7 @@
 
 # vivo / iQOO Thermal Killer & Clock Unlocker
 
-[🇻🇳 Tiếng Việt](README.md) · [🇺🇸 English](README.en.md) · [🇨🇳 简体中文](README.zh.md) · **🇷🇺 Русский**
+[🇺🇸 English](README.md) · [🇻🇳 Tiếng Việt](README.vi.md) · [🇨🇳 简体中文](README.zh.md) · **🇷🇺 Русский**
 
 **Отключение термоконтроля CPU/GPU и разблокировка управления частотами (100% RAM Runtime) для vivo / iQOO (OriginOS · FuntouchOS · Snapdragon)**
 

@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# Nút "Hành động" trong KernelSU / SukiSU / APatch / Magisk: xem trạng thái nhanh
+# "Action" button in KernelSU / SukiSU / APatch / Magisk: quick status view
 MODDIR=${0%/*}
 SAVED=/data/adb/.vivo_thermal_killer_clocks
 KGSL=/sys/class/kgsl/kgsl-3d0
@@ -10,16 +10,16 @@ mhz() { case "$1" in ''|*[!0-9]*) echo "?";; *) echo "$(($1 / 1000))";; esac; }
 echo "== vivo/iQOO Thermal Killer $(grep '^version=' "$MODDIR/module.prop" | cut -d= -f2) =="
 pid=$(rf "$MODDIR/.daemon.lock")
 if [ -n "$pid" ] && grep -q "daemon-loop" "/proc/$pid/cmdline" 2>/dev/null; then
-  echo "Tiến trình nền : ĐANG CHẠY (PID $pid)"
+  echo "Daemon : RUNNING (PID $pid)"
 else
-  echo "Tiến trình nền : KHÔNG CHẠY → đang khởi động lại..."
+  echo "Daemon : NOT RUNNING -> restarting..."
   sh "$MODDIR/service.sh"
   sleep 1
-  echo "                 PID mới $(rf "$MODDIR/.daemon.lock")"
+  echo "         New PID $(rf "$MODDIR/.daemon.lock")"
 fi
 
 echo ""
-echo "-- Xung CPU (MHz): hiện tại | min-max đang áp | đã lưu"
+echo "-- CPU Clocks (MHz): current | applied min-max | saved"
 for p in /sys/devices/system/cpu/cpufreq/policy*; do
   n=${p##*/}
   smax=$(grep "^$n=" "$SAVED" 2>/dev/null | cut -d= -f2)
@@ -35,7 +35,7 @@ if [ -d "$KGSL" ]; then
 fi
 
 echo ""
-echo "-- Dịch vụ nhiệt"
+echo "-- Thermal Services"
 for s in thermal-engine thermal-engine-v2 poweropt-service vivo-vperf-hal-1-0 vendor.perfservice vendor.vivoperfservice; do
   st=$(getprop "init.svc.$s")
   [ -n "$st" ] && echo "$s: $st"
@@ -44,13 +44,13 @@ done
 ov=$(dumpsys thermalservice 2>/dev/null | grep -m1 "IsStatusOverride" | cut -d: -f2 | tr -d ' ')
 st=$(dumpsys thermalservice 2>/dev/null | grep -m1 "Thermal Status" | cut -d: -f2 | tr -d ' ')
 if [ "$ov" = "true" ]; then
-  echo "Trạng thái nhiệt Android: ĐÃ KHÓA = ${st:-?} (game không nhận cảnh báo nhiệt)"
+  echo "Android thermal status: LOCKED = ${st:-?} (games get no thermal warnings)"
 else
-  echo "Trạng thái nhiệt Android: không khóa, đang = ${st:-?}"
+  echo "Android thermal status: unlocked, current = ${st:-?}"
 fi
 
 echo ""
-echo "-- Nhiệt độ (°C)"
+echo "-- Temperatures (°C)"
 for z in /sys/class/thermal/thermal_zone*; do
   t=$(rf "$z/type")
   case "$t" in
@@ -61,10 +61,10 @@ for z in /sys/class/thermal/thermal_zone*; do
   esac
 done
 b=$(rf /sys/class/power_supply/battery/temp)
-case "$b" in ''|*[!0-9]*) ;; *) echo "pin: $((b / 10))";; esac
+case "$b" in ''|*[!0-9]*) ;; *) echo "battery: $((b / 10))";; esac
 
 echo ""
-echo "-- Log gần nhất"
+echo "-- Recent Log"
 tail -n 6 "$MODDIR/thermal_killer.log" 2>/dev/null
 echo ""
-echo "Mẹo: chỉnh xung trong 3C CPU Manager / Scene → module tự lưu & giữ mức đó."
+echo "Tip: tune clocks in OriginManager / 3C CPU Manager / Scene -> auto-saved & enforced."
