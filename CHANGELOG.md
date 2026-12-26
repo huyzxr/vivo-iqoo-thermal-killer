@@ -1,5 +1,11 @@
 # Lịch sử phiên bản (Changelog)
 
+## v2.9.15-unlock (versionCode 44) — 2026-12-26
+
+### Sửa lỗi bus bộ nhớ chưa khóa lại sau khi bật màn hình
+- **Vấn đề:** tắt màn hình thì module thả khóa bus rồi ngủ một mạch 45 giây. Bật màn hình giữa chừng thì DDR / LLCC / L3 vẫn ở mức thấp nhất (vd. 547 / 300 / 614 MHz) tới 45 giây dù đã bật "Khóa ở mức cao nhất"; xung CPU/GPU cũng áp lại chậm.
+- **Sửa:** khi tắt màn hình vẫn ngủ tối đa 45 giây nhưng cứ 2 giây xem màn hình (đọc sysfs, không fork) → bật màn hình là khóa bus và áp lại xung ngay.
+
 ## v2.9.14-unlock (versionCode 43) — 2026-12-26
 
 ### Hỗ trợ app OriginManager

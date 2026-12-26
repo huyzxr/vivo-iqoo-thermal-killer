@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # ============================================================
-# Tắt điều khiển nhiệt độ & Mở khóa tùy chỉnh CPU/GPU v2.9.14-unlock
+# Tắt điều khiển nhiệt độ & Mở khóa tùy chỉnh CPU/GPU v2.9.15-unlock
 # - 100% thao tác RAM (/sys, /proc, bind-mount RAM, stop service) +
 #   skip_mount: KHÔNG đụng phân vùng, khởi động lại là về gốc.
 # - Tắt dịch vụ nhiệt & ép xung hệ thống (perf2-hal-1-0, poweropt,
@@ -8,6 +8,7 @@
 #   vendor.perfservice, vendor.vivoperfservice). Bỏ dừng lặp
 #   vendor.thermal-hal (lazy AIDL HAL) để tránh spawn-kill mỗi 4s.
 # - Tắt & khóa chỉ đọc /sys/rsc/fas/{enable,fla_enable,fla_min_cap_guarantee}.
+# - v2.9.15: tắt màn hình vẫn xem màn hình mỗi 2 giây → bật màn hình là khóa bus / áp xung lại ngay.
 # - v2.9.14: --save-clocks cho app OriginManager (lưu đúng mức người dùng chọn);
 #   --bus-lock: khóa DDR/LLCC/L3 ở mức cao nhất (thả khi tắt màn hình / Tiết kiệm);
 #   app chỉnh xung khác phải giữ nguyên mức 2 chu kỳ (~4s) mới lưu.
@@ -45,7 +46,7 @@
 # ============================================================
 
 MODDIR=${0%/*}
-VER="v2.9.14-unlock"
+VER="v2.9.15-unlock"
 LOG="$MODDIR/thermal_killer.log"
 LOCK="$MODDIR/.daemon.lock"
 SAVED_CLOCKS="/data/adb/.vivo_thermal_killer_clocks"
@@ -59,6 +60,7 @@ BUS_SCREEN_OFF=0
 INTERVAL_ON=4
 INTERVAL_TUNER=2
 INTERVAL_OFF=45
+INTERVAL_OFF_POLL=2
 TUNER_GRACE=12
 STUCK_LIMIT=3
 SVC_EVERY=15
@@ -1273,7 +1275,15 @@ if [ "$1" = "--daemon-loop" ]; then
       WAS_OFF=1
       # Tắt màn hình: tạm thả bus (không hao pin khi để trong túi), bật màn hình khóa lại
       if [ "$BUS_HELD" -eq 1 ]; then release_bus; BUS_SCREEN_OFF=1; fi
-      nap "$INTERVAL_OFF"
+      # Ngủ tối đa INTERVAL_OFF nhưng cứ 2 giây xem màn hình (đọc sysfs, không fork):
+      # bật màn hình là khóa bus / áp lại xung ngay, không phải đợi hết 45 giây
+      off_t=0
+      while [ "$off_t" -lt "$INTERVAL_OFF" ]; do
+        nap "$INTERVAL_OFF_POLL"
+        off_t=$((off_t + INTERVAL_OFF_POLL))
+        [ "$RELOAD_REQ" -eq 1 ] && break
+        is_screen_on && break
+      done
     fi
   done
 fi
