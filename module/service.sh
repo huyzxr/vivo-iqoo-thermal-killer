@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # ============================================================
-# Tắt điều khiển nhiệt độ & Mở khóa tùy chỉnh CPU/GPU v2.9.13-unlock
+# Tắt điều khiển nhiệt độ & Mở khóa tùy chỉnh CPU/GPU v2.9.14-unlock
 # - 100% thao tác RAM (/sys, /proc, bind-mount RAM, stop service) +
 #   skip_mount: KHÔNG đụng phân vùng, khởi động lại là về gốc.
 # - Tắt dịch vụ nhiệt & ép xung hệ thống (perf2-hal-1-0, poweropt,
@@ -8,6 +8,9 @@
 #   vendor.perfservice, vendor.vivoperfservice). Bỏ dừng lặp
 #   vendor.thermal-hal (lazy AIDL HAL) để tránh spawn-kill mỗi 4s.
 # - Tắt & khóa chỉ đọc /sys/rsc/fas/{enable,fla_enable,fla_min_cap_guarantee}.
+# - v2.9.14: --save-clocks cho app OriginManager (lưu đúng mức người dùng chọn);
+#   --bus-lock: khóa DDR/LLCC/L3 ở mức cao nhất (thả khi tắt màn hình / Tiết kiệm);
+#   app chỉnh xung khác phải giữ nguyên mức 2 chu kỳ (~4s) mới lưu.
 # - v2.9.13: nút chuyển nhanh chế độ Chơi game / Tiết kiệm (--profile);
 #   gỡ chặn PEM làm trong namespace mount của init (trước đây chỉ gỡ bản sao);
 #   khởi động lại PEM theo cả tên tiến trình com.pemPieProcess.
@@ -42,10 +45,17 @@
 # ============================================================
 
 MODDIR=${0%/*}
-VER="v2.9.13-unlock"
+VER="v2.9.14-unlock"
 LOG="$MODDIR/thermal_killer.log"
 LOCK="$MODDIR/.daemon.lock"
 SAVED_CLOCKS="/data/adb/.vivo_thermal_killer_clocks"
+# Khóa bus bộ nhớ (DDR / LLCC / L3) ở mức cao nhất — bật/tắt từ OriginManager
+BUS_FILE="/data/adb/.vivo_thermal_killer_bus"
+BUS_DIR="/sys/devices/system/cpu/bus_dcvs"
+BUS_LIST="DDR LLCC L3"
+BUS_LOCK=0
+BUS_HELD=0
+BUS_SCREEN_OFF=0
 INTERVAL_ON=4
 INTERVAL_TUNER=2
 INTERVAL_OFF=45
@@ -119,6 +129,7 @@ SAVED_SNAP=""
 PREV_SNAP=""
 SNAP=""
 TUNER_UNTIL=0
+TUNER_STABLE=0
 TUNER_NAME=""
 STUCK=0
 SVC_CHECK_NOW=0
@@ -777,12 +788,52 @@ enforce_saved() {
   done
 }
 
+# Sàn boost_freq = hw_max → bus luôn chạy tốc độ cao nhất; trả về hw_min là bỏ sàn
+lock_bus() {
+  bus_changed=0
+  for b in $BUS_LIST; do
+    rd "$BUS_DIR/$b/hw_max_freq" || continue
+    is_num "$RV" || continue
+    bmax="$RV"
+    rd "$BUS_DIR/$b/boost_freq"
+    [ "$RV" = "$bmax" ] && continue
+    wval "$BUS_DIR/$b/boost_freq" "$bmax"
+    bus_changed=1
+  done
+  if [ "$BUS_HELD" -eq 0 ] && [ "$bus_changed" -eq 1 ] && [ "$BUS_SCREEN_OFF" -eq 0 ]; then
+    rd "$BUS_DIR/DDR/hw_max_freq"; d="$RV"; rd "$BUS_DIR/LLCC/hw_max_freq"; l="$RV"; rd "$BUS_DIR/L3/hw_max_freq"; t="$RV"
+    log "Đã khóa bus bộ nhớ ở mức cao nhất: DDR $((d / 1000)) · LLCC $((l / 1000)) · L3 $((t / 1000)) MHz"
+  fi
+  BUS_HELD=1
+  BUS_SCREEN_OFF=0
+}
+release_bus() {
+  for b in $BUS_LIST; do
+    rd "$BUS_DIR/$b/hw_min_freq" || continue
+    is_num "$RV" || continue
+    bmin="$RV"
+    rd "$BUS_DIR/$b/boost_freq"
+    [ "$RV" = "$bmin" ] || wval "$BUS_DIR/$b/boost_freq" "$bmin"
+  done
+  BUS_HELD=0
+  [ -n "$1" ] && log "Đã thả khóa bus bộ nhớ ($1)"
+}
+# Chỉ khóa khi đang giữ xung (chế độ Chơi game); chế độ Tiết kiệm → thả
+manage_bus() {
+  if [ "$BUS_LOCK" -eq 1 ] && [ "$F_CLOCK_KEEP" -eq 1 ]; then
+    lock_bus
+  elif [ "$BUS_HELD" -eq 1 ]; then
+    if [ "$BUS_LOCK" -eq 1 ]; then release_bus "chế độ Tiết kiệm"; else release_bus "đã tắt"; fi
+  fi
+}
+
 manage_clocks() {
   [ "$F_CLOCK_KEEP" -eq 1 ] || return 0
   build_snap
   [ -n "$SNAP" ] || return 0
 
   if [ "$SNAP" = "$SAVED_SNAP" ]; then
+    TUNER_STABLE=0
     STUCK=0
     LAST_ENF=""
     PREV_SNAP="$SNAP"
@@ -793,7 +844,15 @@ manage_clocks() {
     # Người dùng đang chỉnh: nhận mức mới khi ổn định 1 chu kỳ & chu kỳ sạch
     STUCK=0
     LAST_ENF=""
+    # Phải giữ nguyên 2 chu kỳ liên tiếp (~4 giây): vivo nâng tạm sàn min khi chạm
+    # màn hình chỉ vài giây → không bị lưu nhầm thành mức của người dùng.
     if [ "$SNAP" = "$PREV_SNAP" ] && [ "$DAEMON_RESPAWNED" -eq 0 ] && [ "$COOLING_CLEARED" -eq 0 ]; then
+      TUNER_STABLE=$((TUNER_STABLE + 1))
+    else
+      TUNER_STABLE=0
+    fi
+    if [ "$TUNER_STABLE" -ge 2 ]; then
+      TUNER_STABLE=0
       SAVED_SNAP="$SNAP"
       write_saved
       log "Đã lưu mức xung từ $TUNER_NAME: $SAVED_SNAP"
@@ -802,6 +861,7 @@ manage_clocks() {
     return 0
   fi
   PREV_SNAP="$SNAP"
+  TUNER_STABLE=0
 
   # Vừa xóa cooling: kernel tự nhả trần QoS (bất đồng bộ) → để chu kỳ sau xét
   if [ "$COOLING_CLEARED" -eq 1 ] && [ "$DAEMON_RESPAWNED" -eq 0 ] && [ "$ZYGOTE_CHANGED" -eq 0 ] && [ "$CYCLE" -gt 1 ]; then
@@ -860,6 +920,8 @@ load_config() {
       esac
     done < "$CONF"
   fi
+  BUS_LOCK=0
+  rd "$BUS_FILE" && [ "$RV" = "1" ] && BUS_LOCK=1
   # Tương thích v2.9.8: file no_thermal_lock = tắt khóa trạng thái nhiệt
   [ -f "$MODDIR/no_thermal_lock" ] && F_THERMAL_LOCK=0
   CONF_SIG="stop_services=$F_STOP_SERVICES clear_cooling=$F_CLEAR_COOLING thermal_lock=$F_THERMAL_LOCK clock_keep=$F_CLOCK_KEEP block_pem=$F_BLOCK_PEM lock_fas=$F_LOCK_FAS unlock_kernel=$F_UNLOCK_KERNEL"
@@ -1022,6 +1084,7 @@ run_cycle() {
   fi
   [ "$F_CLEAR_COOLING" -eq 1 ] && clear_target_cooling
   manage_clocks
+  manage_bus
 }
 
 # Dùng SIGKILL: tiến trình nền được khởi chạy qua `ksud late-load` (TempRoot qua adb)
@@ -1065,6 +1128,7 @@ case "$1" in
     if daemon_pid; then echo "daemon=$DPID"; else echo "daemon="; fi
     echo "version=$VER"
     for kv in $CONF_SIG; do echo "f_$kv"; done
+    echo "bus_lock=$BUS_LOCK"
     case "$CONF_SIG" in
       "$PROFILE_GAME") echo "profile=game" ;;
       "$PROFILE_SAVE") echo "profile=save" ;;
@@ -1121,6 +1185,42 @@ case "$1" in
     if signal_daemon; then echo "OK"; else echo "OK_NODAEMON"; fi
     exit 0
     ;;
+  --bus-lock)
+    case "$2" in 0|1) ;; *) echo "ERR giá trị không hợp lệ"; exit 1 ;; esac
+    echo "$2" > "$BUS_FILE"
+    if [ "$2" = "1" ]; then log "Bật khóa bus bộ nhớ (từ OriginManager)"; else log "Tắt khóa bus bộ nhớ (từ OriginManager)"; fi
+    if signal_daemon; then echo "OK"; else echo "OK_NODAEMON"; fi
+    exit 0
+    ;;
+  --save-clocks)
+    # OriginManager gửi đúng mức người dùng chọn: "policy0=.. policy0_min=.. gpu_max_mhz=.."
+    shift
+    args="$*"
+    [ -n "$args" ] || { echo "ERR thiếu giá trị"; exit 1; }
+    for kv in $args; do
+      k=${kv%%=*}; v=${kv#*=}
+      case "$k" in
+        policy[0-9]|policy[0-9][0-9]|policy[0-9]_min|policy[0-9][0-9]_min|gpu_max_mhz|gpu_min_mhz) ;;
+        *) echo "ERR khóa không hợp lệ: $k"; exit 1 ;;
+      esac
+      is_num "$v" || { echo "ERR giá trị không hợp lệ: $kv"; exit 1; }
+    done
+    init_static
+    load_saved
+    new=""
+    for kv in $SAVED_SNAP; do
+      k=${kv%%=*}
+      lookup "$k" "$args"
+      if [ -n "$LV" ]; then new="$new $k=$LV"; else new="$new $kv"; fi
+    done
+    SAVED_SNAP=${new# }
+    write_saved
+    load_saved   # kiểm tra lại theo dải phần cứng, sai thì chuẩn hóa
+    log "Đã lưu mức xung từ OriginManager: $SAVED_SNAP"
+    echo "saved=$SAVED_SNAP"
+    if signal_daemon; then echo "OK"; else echo "OK_NODAEMON"; fi
+    exit 0
+    ;;
   --reset-clocks)
     rm -f "$SAVED_CLOCKS"
     log "Đã đặt lại mức xung đã lưu về mặc định (từ WebUI)"
@@ -1171,6 +1271,8 @@ if [ "$1" = "--daemon-loop" ]; then
       fi
     else
       WAS_OFF=1
+      # Tắt màn hình: tạm thả bus (không hao pin khi để trong túi), bật màn hình khóa lại
+      if [ "$BUS_HELD" -eq 1 ]; then release_bus; BUS_SCREEN_OFF=1; fi
       nap "$INTERVAL_OFF"
     fi
   done

@@ -1,5 +1,20 @@
 # Lịch sử phiên bản (Changelog)
 
+## v2.9.14-unlock (versionCode 43) — 2026-12-26
+
+### Hỗ trợ app OriginManager
+- Lệnh mới `service.sh --save-clocks "policy0=… policy0_min=… … gpu_max_mhz=… gpu_min_mhz=…"`: lưu **đúng** mức xung người dùng chọn rồi báo tiến trình nền nạp lại. Khóa/giá trị sai bị từ chối; giá trị ngoài dải phần cứng được chuẩn hóa.
+- App **OriginManager** (chỉnh xung CPU/GPU đơn giản) gọi lệnh này khi bấm Áp dụng, nên module giữ đúng mức đã chọn.
+
+### Khóa bus bộ nhớ (DDR / LLCC / L3) ở mức cao nhất
+- Công tắc mới trong OriginManager; lệnh `service.sh --bus-lock 0|1` (lưu ở `/data/adb/.vivo_thermal_killer_bus`), `--status` có `bus_lock=`.
+- Đặt sàn `boost_freq` của DDR / LLCC / L3 bằng mức tối đa phần cứng (trên máy thử: DDR 4224 · LLCC 1066 · L3 1594 MHz) → khung hình đều hơn khi tải đổi liên tục. Không ép xung: vẫn trong dải chip cho phép, 100% RAM.
+- **Tự thả khi tắt màn hình** (không hao pin khi để trong túi) và ở chế độ 🔋 Tiết kiệm; bật màn hình / về 🎮 Chơi game là khóa lại. `uninstall.sh` trả bus về mặc định.
+
+### Sửa lỗi lưu nhầm sàn min bị vivo nâng tạm
+- **Vấn đề:** khi app chỉnh xung (3C, Scene…) đang mở, module lưu bất kỳ mức nào ổn định 1 chu kỳ (~2 giây). vivo nâng tạm sàn min khi chạm màn hình (vd. cụm nhỏ 364 → 1113 MHz) nên đôi khi bị lưu thành mức của người dùng, sau đó module còn ép giữ mức sai này.
+- **Sửa:** phải giữ nguyên **2 chu kỳ liên tiếp (~4 giây)** mới lưu.
+
 ## v2.9.13-unlock (versionCode 42) — 2026-12-26
 
 ### Chuyển nhanh chế độ 🎮 Chơi game / 🔋 Tiết kiệm

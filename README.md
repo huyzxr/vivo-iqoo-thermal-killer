@@ -11,7 +11,7 @@
 [![License](https://img.shields.io/badge/License-MIT-636366?style=for-the-badge)](LICENSE)
 
 **[🌐 Trang Giới Thiệu (GitHub Pages)](https://huyzxr.github.io/vivo-iqoo-thermal-killer/)** ·
-**[⬇️ Tải Module (.zip) v2.9.13-unlock](https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.13-unlock/vivo_iqoo_thermal_killer_v2.9.13-unlock.zip)** ·
+**[⬇️ Tải Module (.zip) v2.9.14-unlock](https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.14-unlock/vivo_iqoo_thermal_killer_v2.9.14-unlock.zip)** ·
 **[📜 Changelog](CHANGELOG.md)**
 
 </div>
@@ -20,7 +20,7 @@
 
 ## Giới thiệu
 
-**vivo/iQOO Thermal Killer (`v2.9.13-unlock`)** là module **KernelSU / KernelSU Next / APatch / Magisk** giúp gỡ giới hạn nhiệt CPU/GPU và ngăn hệ thống OriginOS/FuntouchOS (`thermal-engine`, `PEM`, `GameWatch RSC FAS`, `msm_performance`, `WALT fmax_cap`) tự ý bóp hoặc ghi đè xung nhịp, giúp **3C CPU Manager**, **Scene**, **FKM** tùy chỉnh tần số tự do và ổn định.
+**vivo/iQOO Thermal Killer (`v2.9.14-unlock`)** là module **KernelSU / KernelSU Next / APatch / Magisk** giúp gỡ giới hạn nhiệt CPU/GPU và ngăn hệ thống OriginOS/FuntouchOS (`thermal-engine`, `PEM`, `GameWatch RSC FAS`, `msm_performance`, `WALT fmax_cap`) tự ý bóp hoặc ghi đè xung nhịp, giúp **3C CPU Manager**, **Scene**, **FKM** tùy chỉnh tần số tự do và ổn định.
 
 - **100% RAM Runtime (`skip_mount`):** Không chỉnh sửa phân vùng `/system` hay `/vendor`, sạch **Play Integrity**, an toàn cho **TempRoot**, khởi động lại sau khi gỡ là về nguyên bản 100%.
 - **Giữ nguyên bảo vệ sạc & pin:** Tự động bỏ qua toàn bộ `cooling_device` liên quan đến `*chg*`, `*charger*`, `*battery*`, `*usb*`, `*bcl*`.
@@ -28,10 +28,12 @@
 
 ---
 
-## Điểm mới nổi bật trong `v2.9.13-unlock` (gồm cả v2.9.12 → v2.9.7)
+## Điểm mới nổi bật trong `v2.9.14-unlock` (gồm cả v2.9.13 → v2.9.7)
 
 | Hạng mục | Lỗi ở bản trước | Đã sửa |
 | :--- | :--- | :--- |
+| **Khóa bus bộ nhớ (v2.9.14)** | DDR / LLCC / L3 tự hạ tốc khi tải nhẹ, lúc tải tăng đột ngột CPU/GPU phải chờ dữ liệu | Công tắc trong OriginManager (`--bus-lock 1`) giữ bus ở mức cao nhất; tự thả khi tắt màn hình và ở chế độ Tiết kiệm |
+| **App OriginManager / lưu nhầm min (v2.9.14)** | Mở 3C/Scene lúc vivo nâng tạm sàn min khi chạm → module có thể lưu nhầm và ép giữ mức sai | Lệnh `--save-clocks` để app OriginManager lưu đúng mức đã chọn; app chỉnh xung khác phải giữ nguyên ~4 giây mới lưu |
 | **Chuyển nhanh chế độ (v2.9.13)** | Muốn tiết kiệm pin phải tắt lẻ từng tính năng | Mục **Chế độ nhanh** trên WebUI: 🎮 **Chơi game** (bật hết) / 🔋 **Tiết kiệm** (cho vivo PEM/FAS hạ xung khi dùng nhẹ, **vẫn tắt giới hạn nhiệt**); dòng lệnh `service.sh --profile game\|save` |
 | **Gỡ chặn PEM không ăn (v2.9.13)** | Root TempRoot: tiến trình nền ở namespace mount riêng, tắt *Chặn PEM* chỉ gỡ bản sao — hệ thống vẫn bị chặn | Chặn/gỡ chặn trong namespace của init (`nsenter -t 1 -m`), kiểm tra theo `/proc/1/mounts`; khởi động lại PEM theo đúng tên tiến trình `com.pemPieProcess` (trước đây tìm `com.vivo.pem` nên không bao giờ khởi động lại được) |
 | **WebUI đa ngôn ngữ (v2.9.12)** | Giao diện chỉ có tiếng Việt | Nút 🌐 trên thanh tiêu đề: **Tiếng Việt / English / 中文 / Русский**, đổi ngay không cần tải lại; lần đầu tự chọn theo ngôn ngữ máy và ghi nhớ lựa chọn |
@@ -72,7 +74,7 @@
 
 ## Cài đặt
 
-1. Tải file ZIP phát hành mới nhất: **[vivo_iqoo_thermal_killer_v2.9.13-unlock.zip](https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.13-unlock/vivo_iqoo_thermal_killer_v2.9.13-unlock.zip)**.
+1. Tải file ZIP phát hành mới nhất: **[vivo_iqoo_thermal_killer_v2.9.14-unlock.zip](https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.14-unlock/vivo_iqoo_thermal_killer_v2.9.14-unlock.zip)**.
 2. Mở **KernelSU / KernelSU Next / APatch / Magisk** → mục **Mô-đun** → **Cài đặt từ bộ nhớ** → chọn file ZIP vừa tải.
 3. Khởi động lại thiết bị.
 
@@ -85,7 +87,7 @@ cat /data/adb/modules/vivo_iqoo_thermal_killer/thermal_killer.log
 ```sh
 ./build.sh
 ```
-File ZIP đầu ra nằm tại `dist/vivo_iqoo_thermal_killer_v2.9.13-unlock.zip`.
+File ZIP đầu ra nằm tại `dist/vivo_iqoo_thermal_killer_v2.9.14-unlock.zip`.
 
 ---
 
@@ -101,5 +103,5 @@ File ZIP đầu ra nằm tại `dist/vivo_iqoo_thermal_killer_v2.9.13-unlock.zip
 ## Tác giả & Ghi công
 
 - Nền tảng gốc: **酷安: 怎又心存妄想** · **OriginHooks**
-- Vá lỗi, tối ưu hóa (`v2.9.13-unlock`), đóng gói & phát hành: **[@huyzxr](https://github.com/huyzxr)**
+- Vá lỗi, tối ưu hóa (`v2.9.14-unlock`), đóng gói & phát hành: **[@huyzxr](https://github.com/huyzxr)**
 - Giấy phép: [MIT License](LICENSE)

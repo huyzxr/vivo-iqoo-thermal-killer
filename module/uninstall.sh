@@ -25,5 +25,10 @@ for udir in /system/etc/uepp/plugins/com.ueppp.misc.cpu.UtilPlugin /system_ext/e
 done
 # PEM nạp lại cấu hình gốc (tên tiến trình: com.vivo.pem / com.pemPieProcess)
 for pid in $(pidof com.vivo.pem com.pemPieProcess 2>/dev/null); do kill "$pid" 2>/dev/null; done
+# Bỏ khóa bus bộ nhớ (boost_freq về hw_min)
+for b in DDR LLCC L3; do
+  d=/sys/devices/system/cpu/bus_dcvs/$b
+  [ -r "$d/hw_min_freq" ] && cat "$d/hw_min_freq" > "$d/boost_freq" 2>/dev/null
+done
 cmd thermalservice reset >/dev/null 2>&1
-rm -f /dev/.vivo_tk_uepp_noop.xml /dev/.vivo_tk_stopped_svcs /dev/.vivo_tk_fas_orig /data/adb/.vivo_thermal_killer_clocks /data/adb/.vivo_thermal_killer.conf 2>/dev/null
+rm -f /dev/.vivo_tk_uepp_noop.xml /dev/.vivo_tk_stopped_svcs /dev/.vivo_tk_fas_orig /data/adb/.vivo_thermal_killer_clocks /data/adb/.vivo_thermal_killer.conf /data/adb/.vivo_thermal_killer_bus 2>/dev/null
