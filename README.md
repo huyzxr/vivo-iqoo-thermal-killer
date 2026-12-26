@@ -2,15 +2,17 @@
 
 # vivo / iQOO Thermal Killer & Clock Unlocker
 
+**🇻🇳 Tiếng Việt** · [🇺🇸 English](README.en.md) · [🇨🇳 简体中文](README.zh.md) · [🇷🇺 Русский](README.ru.md)
+
 **Tắt điều khiển nhiệt độ CPU/GPU & Mở khóa tùy chỉnh xung nhịp 100% RAM Runtime cho vivo / iQOO (OriginOS · FuntouchOS · Snapdragon)**
 
 [![Release](https://img.shields.io/github/v/release/huyzxr/vivo-iqoo-thermal-killer?style=for-the-badge&color=007aff&label=Phiên%20bản)](https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/huyzxr/vivo-iqoo-thermal-killer/total?style=for-the-badge&color=34c759&label=Lượt%20tải)](https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases)
-[![Pages](https://img.shields.io/badge/GitHub%20Pages-Trang%20giới%20thiệu-5856d6?style=for-the-badge)](https://huyzxr.github.io/vivo-iqoo-thermal-killer/)
-[![Runtime](https://img.shields.io/badge/100%25%20RAM-skip__mount-af52de?style=for-the-badge)](#kiến-trúc-an-toàn)
+[![Pages](https://img.shields.io/badge/GitHub%20Pages-Trang%20giới%20thiệu-5856d6?style=for-the-badge)](https://huyzxr.github.io/vivo-iqoo-thermal-killer/?lang=vi)
+[![Runtime](https://img.shields.io/badge/100%25%20RAM-skip__mount-af52de?style=for-the-badge)](#cơ-chế-hoạt-động)
 [![License](https://img.shields.io/badge/License-MIT-636366?style=for-the-badge)](LICENSE)
 
-**[🌐 Trang Giới Thiệu (GitHub Pages)](https://huyzxr.github.io/vivo-iqoo-thermal-killer/)** ·
+**[🌐 Trang Giới Thiệu (GitHub Pages)](https://huyzxr.github.io/vivo-iqoo-thermal-killer/?lang=vi)** ·
 **[⬇️ Tải Module (.zip) v2.9.15-unlock](https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.15-unlock/vivo_iqoo_thermal_killer_v2.9.15-unlock.zip)** ·
 **[📜 Changelog](CHANGELOG.md)**
 
@@ -48,8 +50,6 @@
 | **Mức min & áp khi khởi động** | Chỉ lưu `scaling_max_freq`; `scaling_min_freq` bị reset về thấp nhất mỗi lần khởi chạy | Lưu & giữ cả **CPU min/max từng cụm và GPU min/max**, tự áp lại sau boot / soft reboot (3C không cần bật "áp khi khởi động") |
 | **Tốn CPU nền** | ~11 lần `getprop` + nhiều `cat` / `sleep` mỗi 4s (~1,8 s CPU/phút) | Đọc sysfs bằng builtin `read`, ngủ bằng `read -t` trên FIFO, kiểm tra dịch vụ mỗi 60s → **~0,5 s CPU/phút** |
 | **Xem trạng thái** | Phải đọc log bằng root | Nút **Hành động (▶)** trong KernelSU / SukiSU / APatch / Magisk hiển thị xung, dịch vụ, nhiệt độ & log |
-
---- | :--- | :--- |
 | **Nhận diện soft reboot (`get_zygote_pid`)** | `pidof zygote64 \| awk '{print $1}'` bắt nhầm tiến trình app vừa `fork` → báo giả soft reboot & tự xóa `scaling_min_freq` / GPU `min_freq` | Chỉ nhận tiến trình `zygote64`/`zygote` có **`PPid == 1`** + đường nhanh kiểm tra PID cũ |
 | **Lọc `freq_qos` (`init_valid_freqs`)** | Quên nạp `scaling_boost_frequencies` (`2.80 / 3.01 GHz`), không lọc `9999999` và dòng `cluster_num = 3` → báo giả PEM ghi đè & kéo ngược xung của 3C | Nạp đủ `scaling_available_frequencies` + `scaling_boost_frequencies` + `cpuinfo_{min,max}_freq`, chỉ đọc dòng plist `(` và bỏ `9999999` |
 | **Lưu xung tự chỉnh (`SAVED_CLOCKS`)** | Có thể lưu nhầm mức xung đang bị `thermal-engine` bóp lúc mới respawn | Kiểm tra cờ `COOLING_CLEARED` / `has_active_thermal_throttle` + **xác nhận ổn định 2 chu kỳ sạch** trước khi lưu; tự khôi phục ngay sau khi chặn thermal |

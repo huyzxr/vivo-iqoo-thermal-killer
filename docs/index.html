@@ -4,11 +4,11 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>vivo/iQOO Thermal Killer v2.9.15-unlock — Mở khóa xung CPU/GPU · @huyzxr</title>
-  <meta name="description" content="Module KernelSU / Magisk / APatch tắt điều khiển nhiệt độ CPU/GPU và mở khóa tùy chỉnh xung nhịp 100% RAM runtime cho vivo/iQOO (Snapdragon · OriginOS). Phiên bản v2.9.15-unlock vá triệt để lỗi soft reboot giả, boost QoS, lưu nhầm snapshot và WALT sched_fmax_cap." />
+  <meta name="description" content="Module KernelSU / Magisk / APatch tắt điều khiển nhiệt độ CPU/GPU và mở khóa tùy chỉnh xung nhịp 100% RAM runtime cho vivo/iQOO (Snapdragon · OriginOS)." />
   <style>
     :root {
       color-scheme: light dark;
-      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Helvetica Neue", system-ui, sans-serif;
       --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
 
       --bg: #f5f5f7;
@@ -20,7 +20,7 @@
       --glass-strong: rgba(255, 255, 255, 0.88);
       --glass-sub: rgba(118, 118, 128, 0.08);
       --glass-border: rgba(255, 255, 255, 0.82);
-      --nav-bg: rgba(250, 250, 252, 0.76);
+      --nav-bg: rgba(250, 250, 252, 0.78);
       --shadow: 0 12px 36px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(15, 23, 42, 0.04);
       --shadow-lg: 0 24px 64px rgba(15, 23, 42, 0.12), 0 4px 14px rgba(15, 23, 42, 0.05);
 
@@ -54,7 +54,7 @@
         --glass-strong: rgba(38, 38, 44, 0.84);
         --glass-sub: rgba(120, 120, 128, 0.18);
         --glass-border: rgba(255, 255, 255, 0.12);
-        --nav-bg: rgba(18, 18, 22, 0.78);
+        --nav-bg: rgba(18, 18, 22, 0.80);
         --shadow: 0 14px 40px rgba(0, 0, 0, 0.52), 0 1px 2px rgba(0, 0, 0, 0.35);
         --shadow-lg: 0 28px 72px rgba(0, 0, 0, 0.72);
 
@@ -89,7 +89,7 @@
       --glass-strong: rgba(38, 38, 44, 0.84);
       --glass-sub: rgba(120, 120, 128, 0.18);
       --glass-border: rgba(255, 255, 255, 0.12);
-      --nav-bg: rgba(18, 18, 22, 0.78);
+      --nav-bg: rgba(18, 18, 22, 0.80);
       --shadow: 0 14px 40px rgba(0, 0, 0, 0.52), 0 1px 2px rgba(0, 0, 0, 0.35);
       --shadow-lg: 0 28px 72px rgba(0, 0, 0, 0.72);
 
@@ -147,6 +147,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      flex-wrap: wrap;
     }
     .brand {
       display: flex;
@@ -155,6 +156,7 @@
       font-weight: 700;
       font-size: 15px;
       letter-spacing: -0.01em;
+      white-space: nowrap;
     }
     .brand-icon {
       width: 30px;
@@ -166,11 +168,13 @@
       color: #fff;
       font-size: 16px;
       box-shadow: 0 4px 12px rgba(0, 122, 255, 0.28);
+      flex: none;
     }
     .nav-actions {
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .pill-btn {
       display: inline-flex;
@@ -180,11 +184,13 @@
       border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
+      font-family: inherit;
       border: 1px solid var(--glass-border);
       background: var(--glass);
       color: var(--label);
       cursor: pointer;
-      transition: transform 0.16s ease, opacity 0.16s ease;
+      transition: transform 0.16s ease, opacity 0.16s ease, background 0.16s ease;
+      white-space: nowrap;
     }
     .pill-btn:hover { transform: translateY(-1px); }
     .pill-btn.primary {
@@ -192,6 +198,41 @@
       color: #fff;
       border-color: transparent;
       box-shadow: 0 6px 18px rgba(0, 122, 255, 0.30);
+    }
+
+    /* Language selector pill */
+    .lang-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      color: var(--label);
+      cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+    .lang-wrap:hover { transform: translateY(-1px); }
+    .lang-wrap .lang-caret {
+      font-size: 10px;
+      opacity: 0.6;
+      margin-left: 1px;
+    }
+    .lang-wrap select {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      border: 0;
+      cursor: pointer;
+      font-size: 14px;
+      -webkit-appearance: none;
+      appearance: none;
     }
 
     .container {
@@ -202,10 +243,44 @@
 
     .hero {
       text-align: center;
-      padding: 28px 0 42px;
+      padding: 24px 0 40px;
     }
-    .badge-row {
+    .lang-bar {
       display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow);
+      backdrop-filter: saturate(170%) blur(20px);
+      -webkit-backdrop-filter: saturate(170%) blur(20px);
+      margin-bottom: 22px;
+    }
+    .lang-chip {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--label-2);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.14s ease;
+    }
+    .lang-chip:hover { color: var(--label); }
+    .lang-chip.active {
+      background: var(--blue);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 122, 255, 0.28);
+    }
+
+    .badge-row {
+      display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 8px;
@@ -229,10 +304,10 @@
     .badge.purple { color: var(--purple); background: var(--purple-soft); border-color: transparent; }
 
     h1 {
-      font-size: clamp(32px, 6vw, 54px);
+      font-size: clamp(30px, 5.6vw, 52px);
       font-weight: 800;
       letter-spacing: -0.03em;
-      line-height: 1.1;
+      line-height: 1.12;
       margin-bottom: 16px;
     }
     .grad-text {
@@ -242,7 +317,7 @@
       color: transparent;
     }
     .hero-sub {
-      max-width: 720px;
+      max-width: 740px;
       margin: 0 auto 28px;
       font-size: clamp(15px, 2.2vw, 18px);
       color: var(--label-2);
@@ -279,7 +354,7 @@
 
     .stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
       gap: 14px;
       margin: 12px 0 42px;
     }
@@ -319,6 +394,11 @@
       box-shadow: var(--shadow);
       backdrop-filter: saturate(170%) blur(24px);
       -webkit-backdrop-filter: saturate(170%) blur(24px);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
     }
     .card-tag {
       display: inline-block;
@@ -333,6 +413,7 @@
     .tag-fix { background: var(--green-soft); color: var(--green); }
     .tag-perf { background: var(--blue-soft); color: var(--blue); }
     .tag-safe { background: var(--purple-soft); color: var(--purple); }
+    .tag-new { background: var(--orange-soft); color: var(--orange); }
     .card h3 {
       font-size: 17px;
       font-weight: 700;
@@ -390,9 +471,12 @@
       place-items: center;
     }
 
-    .code-block {
+    .code-wrap {
+      position: relative;
       margin-top: 14px;
-      padding: 14px 16px;
+    }
+    .code-block {
+      padding: 14px 96px 14px 16px;
       border-radius: 16px;
       background: var(--glass-strong);
       border: 1px solid var(--glass-border);
@@ -401,6 +485,23 @@
       overflow-x: auto;
       color: var(--label);
     }
+    .copy-btn {
+      position: absolute;
+      top: 50%;
+      right: 10px;
+      transform: translateY(-50%);
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      color: var(--label);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .copy-btn:hover { background: var(--blue-soft); color: var(--blue); }
 
     .author-card {
       margin-top: 40px;
@@ -436,6 +537,61 @@
       margin-top: 44px;
       font-size: 13px;
       color: var(--label-3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .footer-langs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .footer-langs button {
+      appearance: none;
+      border: 0;
+      background: none;
+      color: var(--label-2);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .footer-langs button:hover { color: var(--blue); }
+    .footer-langs button.active { color: var(--blue); background: var(--blue-soft); }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 24px);
+      opacity: 0;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(28, 28, 32, 0.92);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+      transition: transform 0.28s ease, opacity 0.28s ease;
+      z-index: 60;
+      max-width: 90vw;
+      text-align: center;
+    }
+    #toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+    @media (max-width: 640px) {
+      .nav-inner { padding: 10px 14px; }
+      .brand-text { font-size: 14px; }
+      .pill-btn, .lang-wrap { padding: 6px 11px; font-size: 12.5px; }
+      .nav-hide-sm { display: none; }
+      .container { padding: 24px 14px 56px; }
+      .code-block { padding-right: 16px; padding-bottom: 48px; }
+      .copy-btn { top: auto; bottom: 10px; right: 10px; transform: none; }
     }
   </style>
 </head>
@@ -444,227 +600,711 @@
     <div class="nav-inner">
       <div class="brand">
         <span class="brand-icon">⚡</span>
-        <span>vivo/iQOO Thermal Killer</span>
+        <span class="brand-text">vivo/iQOO Thermal Killer</span>
       </div>
       <div class="nav-actions">
-        <button class="pill-btn" id="themeBtn" type="button" aria-label="Đổi giao diện Sáng/Tối">🌓 Giao diện</button>
-        <a class="pill-btn" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer" target="_blank" rel="noopener">GitHub</a>
-        <a class="pill-btn primary" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.15-unlock/vivo_iqoo_thermal_killer_v2.9.15-unlock.zip">⬇️ Tải v2.9.14</a>
+        <label class="lang-wrap" title="Language">
+          <span>🌐</span>
+          <span id="langLabel">VI</span>
+          <span class="lang-caret">▾</span>
+          <select id="langSelect" aria-label="Language">
+            <option value="vi">🇻🇳 Tiếng Việt</option>
+            <option value="en">🇺🇸 English</option>
+            <option value="zh">🇨🇳 简体中文</option>
+            <option value="ru">🇷🇺 Русский</option>
+          </select>
+        </label>
+        <button class="pill-btn" id="themeBtn" type="button" aria-label="Toggle theme">🌓 Tự động</button>
+        <a class="pill-btn nav-hide-sm" id="navGhLink" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer" target="_blank" rel="noopener">GitHub</a>
+        <a class="pill-btn primary" id="navDlBtn" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.15-unlock/vivo_iqoo_thermal_killer_v2.9.15-unlock.zip">⬇️ Tải v2.9.15</a>
       </div>
     </div>
   </header>
 
   <main class="container">
     <section class="hero">
+      <div class="lang-bar" role="group" aria-label="Language selector">
+        <button class="lang-chip" type="button" data-lang="vi">🇻🇳 Tiếng Việt</button>
+        <button class="lang-chip" type="button" data-lang="en">🇺🇸 English</button>
+        <button class="lang-chip" type="button" data-lang="zh">🇨🇳 简体中文</button>
+        <button class="lang-chip" type="button" data-lang="ru">🇷🇺 Русский</button>
+      </div>
       <div class="badge-row">
         <span class="badge blue">v2.9.15-unlock · versionCode 44</span>
         <span class="badge green">100% RAM Runtime · skip_mount</span>
         <span class="badge purple">KernelSU · APatch · Magisk</span>
       </div>
-      <h1>Tắt kiểm soát nhiệt độ &amp; <span class="grad-text">Mở khóa xung CPU/GPU</span></h1>
-      <p class="hero-sub">
-        Dành riêng cho thiết bị <strong>vivo / iQOO (OriginOS · Snapdragon)</strong>. Gỡ trọn vẹn các lớp bóp xung hệ thống (<code>thermal-engine</code>, <code>PEM</code>, <code>RSC FAS</code>, <code>msm_performance</code>, <code>WALT fmax_cap</code>) để <strong>3C CPU Manager / Scene / FKM</strong> chỉnh xung tự do 100%, không bị giật ngược.
-      </p>
+      <h1 id="heroTitle"></h1>
+      <p class="hero-sub" id="heroSub"></p>
       <div class="cta-row">
-        <a class="cta cta-primary" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.15-unlock/vivo_iqoo_thermal_killer_v2.9.15-unlock.zip">
-          ⬇️ Tải Flashable ZIP (v2.9.15-unlock)
-        </a>
-        <a class="cta cta-secondary" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer/blob/main/CHANGELOG.md" target="_blank" rel="noopener">
-          📜 Xem Changelog chi tiết
-        </a>
+        <a class="cta cta-primary" id="ctaDownload" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.15-unlock/vivo_iqoo_thermal_killer_v2.9.15-unlock.zip"></a>
+        <a class="cta cta-secondary" id="ctaChangelog" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer/blob/main/CHANGELOG.md" target="_blank" rel="noopener"></a>
+        <a class="cta cta-secondary" id="ctaRepo" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer" target="_blank" rel="noopener"></a>
       </div>
     </section>
 
-    <section class="stats">
-      <div class="stat-card">
-        <div class="stat-k">Xung bạn chỉnh trong 3C</div>
-        <div class="stat-v">Giữ 100%</div>
-        <div class="stat-d">Không còn bị nhảy ngược về max</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-k">CPU nền của daemon</div>
-        <div class="stat-v">~0,5 s/phút</div>
-        <div class="stat-d">Giảm từ ~1,8 s · gần 0 fork</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-k">Phân vùng hệ thống</div>
-        <div class="stat-v">0 sửa đổi</div>
-        <div class="stat-d">100% RAM · sạch Play Integrity</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-k">Bảo vệ sạc &amp; pin</div>
-        <div class="stat-v">Giữ nguyên</div>
-        <div class="stat-d">Không chạm chg / battery / BCL</div>
-      </div>
-    </section>
+    <section class="stats" id="statsGrid"></section>
 
-    <h2 class="section-title">✨ Những cải tiến quan trọng trên v2.9.15, v2.9.14, v2.9.13 &amp; v2.9.12</h2>
-    <section class="grid">
-      <article class="card">
-        <span class="card-tag tag-fix">Mới v2.9.14 · OriginManager</span>
-        <h3>Lưu đúng mức xung bạn chọn</h3>
-        <p>
-          Lệnh <code>--save-clocks</code> cho app <strong>OriginManager</strong> lưu chính xác mức xung khi bấm Áp dụng. Với 3C/Scene, module chờ mức xung ổn định ~4 giây mới lưu, không còn lưu nhầm sàn min bị vivo nâng tạm khi chạm màn hình.
-        </p>
-      </article>
+    <h2 class="section-title" id="featHeading"></h2>
+    <section class="grid" id="cardsGrid"></section>
 
-      <article class="card">
-        <span class="card-tag tag-fix">Mới v2.9.13 · Chế độ nhanh</span>
-        <h3>🎮 Chơi game / 🔋 Tiết kiệm</h3>
-        <p>
-          Một lần bấm trên WebUI đổi cả nhóm tính năng. <strong>Tiết kiệm</strong> cho vivo PEM/FAS hạ xung khi dùng nhẹ nhưng <strong>vẫn tắt giới hạn nhiệt</strong>. Đồng thời sửa lỗi tắt "Chặn PEM" không có tác dụng khi root TempRoot (gỡ bind-mount trong namespace của init).
-        </p>
-      </article>
-
-      <article class="card">
-        <span class="card-tag tag-fix">Mới v2.9.12 · Đa ngôn ngữ</span>
-        <h3>WebUI 4 ngôn ngữ</h3>
-        <p>
-          Nút 🌐 trên thanh tiêu đề chuyển giao diện giữa <strong>Tiếng Việt, English, 中文 và Русский</strong> ngay lập tức. Lần đầu mở tự chọn theo ngôn ngữ của máy và ghi nhớ lựa chọn.
-        </p>
-      </article>
-
-      <article class="card">
-        <span class="card-tag tag-fix">Mới v2.9.11 · Ổn định</span>
-        <h3>Không còn chạy trùng tiến trình nền</h3>
-        <p>
-          Khi root kiểu TempRoot (<code>ksud late-load</code>), tiến trình nền bỏ qua SIGTERM nên lần chạy lại sau <code>ksud soft-reboot</code> không diệt được bản cũ. Nay dùng <strong>SIGKILL</strong> và <strong>khóa sở hữu</strong>: bản cũ tự thoát khi có bản mới hơn.
-        </p>
-      </article>
-
-      <article class="card">
-        <span class="card-tag tag-fix">Mới v2.9.10 · Tác giả</span>
-        <h3>Nguồn &amp; tác giả ngay trong WebUI</h3>
-        <p>
-          Thẻ tác giả <strong>@huyzxr</strong> với avatar GitHub tự đồng bộ theo thời gian thực, tên &amp; bio lấy trực tiếp từ GitHub, liên kết mã nguồn / bản phát hành / changelog và <strong>tự báo khi có bản mới</strong>.
-        </p>
-      </article>
-
-      <article class="card">
-        <span class="card-tag tag-fix">Mới v2.9.9 · WebUI</span>
-        <h3>Giao diện bật/tắt tính năng</h3>
-        <p>
-          Bấm <strong>Mở</strong> ở module trong KernelSU / SukiSU / APatch: xem nhiệt độ, xung từng cụm, trạng thái nhiệt và <strong>bật/tắt 7 tính năng</strong> ngay lập tức, không cần khởi động lại. Tắt tính năng nào module hoàn tác luôn phần đó.
-        </p>
-      </article>
-
-      <article class="card">
-        <span class="card-tag tag-fix">Mới v2.9.8 · Chống tụt FPS</span>
-        <h3>Khóa trạng thái nhiệt Android = 0</h3>
-        <p>
-          <code>vendor.thermal-hal</code> đổi mức cảnh báo ~39 lần/giây quanh 95°C khiến Android báo <strong>CRITICAL</strong> dồn dập cho game &amp; GameCube. Module khóa trạng thái bằng <code>cmd thermalservice override-status 0</code> (chỉ phần mềm, mất khi reboot; tắt bằng file <code>no_thermal_lock</code>).
-        </p>
-      </article>
-
-      <article class="card">
-        <span class="card-tag tag-fix">Fix #1 · Hạ xung không bị nhảy lại</span>
-        <h3>Chỉ app chỉnh xung mới đổi được mức xung</h3>
-        <p>
-          Mức xung chỉ được lưu khi <strong>3C / Scene / FKM / SmartPack / Kernel Adiutor</strong> đang mở trên màn hình (thêm 12s sau khi rời app). Mọi ghi đè khác từ thermal, PEM, GameWatch, perf HAL hay soft reboot đều bị kéo về đúng mức bạn đặt — kể cả khi bạn <strong>hạ</strong> xung.
-        </p>
-      </article>
-
-      <article class="card">
-        <span class="card-tag tag-fix">Fix #2 · GPU max không bị xóa</span>
-        <h3>Thôi ép <code>thermal_pwrlevel = 0</code></h3>
-        <p>
-          Trên kgsl, ghi <code>max_clock_mhz</code> chính là đặt <code>thermal_pwrlevel</code>, nên bản cũ luôn đẩy GPU về 1100 MHz. Nay chỉ xóa cooling device <code>devfreq-kgsl</code> / <code>gpu</code> của kernel và giữ đúng GPU max bạn chọn.
-        </p>
-      </article>
-
-      <article class="card">
-        <span class="card-tag tag-fix">Fix #3 · Giữ cả mức min</span>
-        <h3>CPU &amp; GPU min/max, tự áp sau khởi động</h3>
-        <p>
-          Lưu <code>scaling_min/max_freq</code> từng cụm và GPU <code>min/max_clock_mhz</code>, tự áp lại sau boot / soft reboot — không cần bật "áp khi khởi động" trong 3C. Xóa cooling không còn kích hoạt "khôi phục" thừa: kernel tự nhả trần QoS.
-        </p>
-      </article>
-
-      <article class="card">
-        <span class="card-tag tag-perf">Tối ưu pin</span>
-        <h3>Gần như 0 fork mỗi chu kỳ</h3>
-        <p>
-          Đọc sysfs bằng builtin <code>read</code>, ngủ bằng <code>read -t</code> trên FIFO thay cho <code>sleep</code>, gộp <code>getprop</code> và kiểm tra dịch vụ nhiệt mỗi 60s (ngay lập tức khi có ghi đè hoặc vừa bật màn hình).
-        </p>
-      </article>
-
-      <article class="card">
-        <span class="card-tag tag-perf">Nút Hành động</span>
-        <h3>Xem trạng thái 1 chạm</h3>
-        <p>
-          Bấm ▶ trong KernelSU / SukiSU / APatch / Magisk để xem xung hiện tại · đang áp · đã lưu, dịch vụ nhiệt, nhiệt độ CPU/GPU/pin và log gần nhất; tự khởi động lại daemon nếu bị dừng.
-        </p>
-      </article>
-
-      <article class="card">
-        <span class="card-tag tag-safe">Giữ nguyên từ v2.9.6</span>
-        <h3>Tắt thermal · PEM · RSC FAS · WALT</h3>
-        <p>
-          Dừng <code>thermal-engine</code> &amp; perf HAL, chặn <code>com.vivo.pem</code> (bind-mount RAM <code>UtilPlugin</code>), khóa <code>/sys/rsc/fas</code>, gỡ <code>msm_performance</code>, mở trần <code>sched_fmax_cap</code>, lọc zygote <code>PPid == 1</code>. 100% RAM + <code>skip_mount</code>.
-        </p>
-      </article>
-    </section>
-
-    <h2 class="section-title">🚀 Hướng dẫn cài đặt</h2>
-    <section class="steps">
-      <div class="step">
-        <span class="step-num">1</span>
-        <div>Tải file <strong>vivo_iqoo_thermal_killer_v2.9.15-unlock.zip</strong> từ nút tải ở trên.</div>
-      </div>
-      <div class="step">
-        <span class="step-num">2</span>
-        <div>Mở <strong>KernelSU / KernelSU Next / APatch / Magisk</strong> → <strong>Mô-đun</strong> → <strong>Cài đặt từ bộ nhớ</strong> và chọn file ZIP.</div>
-      </div>
-      <div class="step">
-        <span class="step-num">3</span>
-        <div>Khởi động lại máy để kích hoạt. Kiểm tra nhật ký hoạt động bằng lệnh:</div>
-      </div>
-    </section>
-    <pre class="code-block">su -c "cat /data/adb/modules/vivo_iqoo_thermal_killer/thermal_killer.log"</pre>
+    <h2 class="section-title" id="installHeading"></h2>
+    <section class="steps" id="stepsList"></section>
+    <div class="code-wrap">
+      <pre class="code-block" id="logCmd">su -c "cat /data/adb/modules/vivo_iqoo_thermal_killer/thermal_killer.log"</pre>
+      <button class="copy-btn" id="copyBtn" type="button"></button>
+    </div>
 
     <section class="alert">
-      <h3>⚠️ Lưu ý an toàn khi tắt kiểm soát nhiệt độ</h3>
-      <p>
-        Module gỡ giới hạn nhiệt phần mềm CPU/GPU để đạt hiệu năng tối đa (vẫn giữ nguyên bảo vệ pin/sạc/BCL). Khuyến nghị chỉ mở trần <code>scaling_max_freq</code> và giữ <code>scaling_min_freq</code> ở mặc định (<code>364 / 480 MHz</code>, GPU min <code>255 MHz</code>). Tránh khóa cứng <code>min = max</code> liên tục khi không có tản nhiệt ngoài (sò lạnh).
-      </p>
+      <h3 id="warnTitle"></h3>
+      <p id="warnBody"></p>
     </section>
 
     <section class="author-card">
       <div class="author-left">
         <img class="avatar" src="https://github.com/huyzxr.png?size=128" alt="Avatar huyzxr" onerror="this.style.display='none'" />
         <div>
-          <div class="author-name">@huyzxr · Tối ưu v2.9.15-unlock</div>
-          <div class="author-meta">Dựa trên nền tảng 酷安: 怎又心存妄想 &amp; OriginHooks · Giấy phép MIT</div>
+          <div class="author-name" id="authorName"></div>
+          <div class="author-meta" id="authorMeta"></div>
         </div>
       </div>
       <div class="nav-actions">
-        <a class="pill-btn" href="https://github.com/huyzxr" target="_blank" rel="noopener">Trang GitHub @huyzxr</a>
-        <a class="pill-btn primary" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases" target="_blank" rel="noopener">Tất cả bản phát hành</a>
+        <a class="pill-btn" id="authorGhBtn" href="https://github.com/huyzxr" target="_blank" rel="noopener"></a>
+        <a class="pill-btn primary" id="authorRelBtn" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases" target="_blank" rel="noopener"></a>
       </div>
     </section>
 
     <footer>
-      vivo/iQOO Thermal Killer &amp; Clock Unlocker · v2.9.15-unlock · MIT License
+      <div class="footer-langs" aria-label="Footer language selector">
+        <button type="button" data-lang="vi">Tiếng Việt</button>
+        <button type="button" data-lang="en">English</button>
+        <button type="button" data-lang="zh">简体中文</button>
+        <button type="button" data-lang="ru">Русский</button>
+      </div>
+      <div id="footerText"></div>
     </footer>
   </main>
 
+  <div id="toast" role="status" aria-live="polite"></div>
+
   <script>
     (function () {
+      var LANGS = ['vi', 'en', 'zh', 'ru'];
+      var SHORT = { vi: 'VI', en: 'EN', zh: '中文', ru: 'RU' };
+      var HTML_LANG = { vi: 'vi', en: 'en', zh: 'zh-CN', ru: 'ru' };
+      var README_URL = {
+        vi: 'https://github.com/huyzxr/vivo-iqoo-thermal-killer',
+        en: 'https://github.com/huyzxr/vivo-iqoo-thermal-killer/blob/main/README.en.md',
+        zh: 'https://github.com/huyzxr/vivo-iqoo-thermal-killer/blob/main/README.zh.md',
+        ru: 'https://github.com/huyzxr/vivo-iqoo-thermal-killer/blob/main/README.ru.md'
+      };
+
+      var I18N = {
+        vi: {
+          pageTitle: 'vivo/iQOO Thermal Killer v2.9.15-unlock — Mở khóa xung CPU/GPU · @huyzxr',
+          pageDesc: 'Module KernelSU / Magisk / APatch tắt điều khiển nhiệt độ CPU/GPU và mở khóa tùy chỉnh xung nhịp 100% RAM runtime cho vivo/iQOO (Snapdragon · OriginOS).',
+          themeAuto: '🌓 Tự động',
+          themeDark: '🌙 Tối',
+          themeLight: '☀️ Sáng',
+          navDownload: '⬇️ Tải v2.9.15',
+          heroTitle: 'Tắt kiểm soát nhiệt độ &amp; <span class="grad-text">Mở khóa xung CPU/GPU</span>',
+          heroSub: 'Dành riêng cho thiết bị <strong>vivo / iQOO (OriginOS · FuntouchOS · Snapdragon)</strong>. Gỡ trọn vẹn các lớp bóp xung hệ thống (<code>thermal-engine</code>, <code>PEM</code>, <code>RSC FAS</code>, <code>msm_performance</code>, <code>WALT fmax_cap</code>) để <strong>OriginManager / 3C CPU Manager / Scene / FKM</strong> chỉnh xung tự do 100%, không bị giật ngược.',
+          ctaDownload: '⬇️ Tải Flashable ZIP (v2.9.15-unlock)',
+          ctaChangelog: '📜 Xem Changelog chi tiết',
+          ctaRepo: '⌘ Xem README trên GitHub',
+          stats: [
+            { k: 'Xung bạn chỉnh', v: 'Giữ 100%', d: 'Không còn bị nhảy ngược về max' },
+            { k: 'CPU nền của daemon', v: '~0,5 s/phút', d: 'Giảm từ ~1,8 s · gần 0 fork' },
+            { k: 'Phân vùng hệ thống', v: '0 sửa đổi', d: '100% RAM · sạch Play Integrity' },
+            { k: 'Bảo vệ sạc & pin', v: 'Giữ nguyên', d: 'Không chạm chg / battery / BCL' }
+          ],
+          featHeading: '✨ Những cải tiến quan trọng trên v2.9.15 → v2.9.6',
+          cards: [
+            {
+              tag: 'Mới v2.9.15 · Tức thì', cls: 'tag-new',
+              h: 'Khóa bus & áp xung ngay khi bật màn hình',
+              p: 'Khi tắt màn hình, tiến trình nền vẫn ngủ tối đa 45 giây nhưng đọc sysfs kiểm tra màn hình mỗi 2 giây (0 fork). Ngay khi bạn bật màn hình, bus bộ nhớ và mức xung được khóa lại tức thì thay vì phải chờ tới 45 giây.'
+            },
+            {
+              tag: 'Mới v2.9.14 · OriginManager & Bus Lock', cls: 'tag-fix',
+              h: 'Khóa bus bộ nhớ & lưu đúng mức xung',
+              p: 'Thêm công tắc khóa bus <code>DDR / LLCC / L3</code> ở mức cao nhất (<code>--bus-lock 1</code>, tự thả khi tắt màn hình hoặc ở chế độ Tiết kiệm) và lệnh <code>--save-clocks</code> cho <strong>OriginManager</strong>. Với 3C/Scene, chờ ổn định ~4 giây mới lưu để không lưu nhầm sàn min khi chạm màn hình.'
+            },
+            {
+              tag: 'v2.9.13 · Chế độ nhanh', cls: 'tag-fix',
+              h: '🎮 Chơi game / 🔋 Tiết kiệm',
+              p: 'Một lần bấm trên WebUI đổi cả nhóm tính năng. <strong>Tiết kiệm</strong> cho vivo PEM/FAS hạ xung khi dùng nhẹ nhưng <strong>vẫn tắt giới hạn nhiệt</strong>. Đồng thời sửa lỗi tắt "Chặn PEM" trên TempRoot (<code>nsenter -t 1 -m</code> &amp; khởi động lại <code>com.pemPieProcess</code>).'
+            },
+            {
+              tag: 'v2.9.12 · Đa ngôn ngữ', cls: 'tag-fix',
+              h: 'WebUI 4 ngôn ngữ',
+              p: 'Nút 🌐 trên thanh tiêu đề chuyển giao diện giữa <strong>Tiếng Việt, English, 简体中文 và Русский</strong> ngay lập tức. Lần đầu mở tự chọn theo ngôn ngữ của máy và ghi nhớ lựa chọn.'
+            },
+            {
+              tag: 'v2.9.11 · Ổn định', cls: 'tag-fix',
+              h: 'Không còn chạy trùng tiến trình nền',
+              p: 'Khi root kiểu TempRoot (<code>ksud late-load</code>), tiến trình nền bỏ qua SIGTERM nên lần chạy lại sau <code>ksud soft-reboot</code> không diệt được bản cũ. Nay dùng <strong>SIGKILL</strong> và <strong>khóa sở hữu</strong>: bản cũ tự thoát khi có bản mới hơn.'
+            },
+            {
+              tag: 'v2.9.10 · Tác giả', cls: 'tag-fix',
+              h: 'Nguồn &amp; tác giả ngay trong WebUI',
+              p: 'Thẻ tác giả <strong>@huyzxr</strong> với avatar GitHub tự đồng bộ theo thời gian thực, tên &amp; bio lấy trực tiếp từ GitHub, liên kết mã nguồn / bản phát hành / changelog và <strong>tự báo khi có bản mới</strong>.'
+            },
+            {
+              tag: 'v2.9.9 · WebUI', cls: 'tag-fix',
+              h: 'Giao diện bật/tắt tính năng',
+              p: 'Bấm <strong>Mở</strong> ở module trong KernelSU / SukiSU / APatch: xem nhiệt độ, xung từng cụm, trạng thái nhiệt và <strong>bật/tắt 7 tính năng</strong> ngay lập tức, không cần khởi động lại. Tắt tính năng nào module hoàn tác luôn phần đó.'
+            },
+            {
+              tag: 'v2.9.8 · Chống tụt FPS', cls: 'tag-fix',
+              h: 'Khóa trạng thái nhiệt Android = 0',
+              p: '<code>vendor.thermal-hal</code> đổi mức cảnh báo ~39 lần/giây quanh 95°C khiến Android báo <strong>CRITICAL</strong> dồn dập cho game &amp; GameCube. Module khóa trạng thái bằng <code>cmd thermalservice override-status 0</code> (tắt bằng file <code>no_thermal_lock</code>).'
+            },
+            {
+              tag: 'Fix #1 · Hạ xung không bị nhảy lại', cls: 'tag-fix',
+              h: 'Chỉ app chỉnh xung mới đổi được mức xung',
+              p: 'Mức xung chỉ được lưu khi <strong>3C / Scene / FKM / SmartPack / Kernel Adiutor</strong> đang mở trên màn hình (thêm 12s sau khi rời app). Mọi ghi đè khác từ thermal, PEM, GameWatch, perf HAL hay soft reboot đều bị kéo về đúng mức bạn đặt — kể cả khi bạn <strong>hạ</strong> xung.'
+            },
+            {
+              tag: 'Fix #2 · GPU max không bị xóa', cls: 'tag-fix',
+              h: 'Thôi ép <code>thermal_pwrlevel = 0</code>',
+              p: 'Trên kgsl, ghi <code>max_clock_mhz</code> chính là đặt <code>thermal_pwrlevel</code>, nên bản cũ luôn đẩy GPU về 1100 MHz. Nay chỉ xóa cooling device <code>devfreq-kgsl</code> / <code>gpu</code> của kernel và giữ đúng GPU max bạn chọn.'
+            },
+            {
+              tag: 'Fix #3 · Giữ cả mức min', cls: 'tag-fix',
+              h: 'CPU &amp; GPU min/max, tự áp sau khởi động',
+              p: 'Lưu <code>scaling_min/max_freq</code> từng cụm và GPU <code>min/max_clock_mhz</code>, tự áp lại sau boot / soft reboot — không cần bật "áp khi khởi động" trong 3C. Xóa cooling không còn kích hoạt "khôi phục" thừa: kernel tự nhả trần QoS.'
+            },
+            {
+              tag: 'Tối ưu pin', cls: 'tag-perf',
+              h: 'Gần như 0 fork mỗi chu kỳ',
+              p: 'Đọc sysfs bằng builtin <code>read</code>, ngủ bằng <code>read -t</code> trên FIFO thay cho <code>sleep</code>, gộp <code>getprop</code> và kiểm tra dịch vụ nhiệt mỗi 60s (ngay lập tức khi có ghi đè hoặc vừa bật màn hình).'
+            },
+            {
+              tag: 'Nút Hành động', cls: 'tag-perf',
+              h: 'Xem trạng thái 1 chạm',
+              p: 'Bấm ▶ trong KernelSU / SukiSU / APatch / Magisk để xem xung hiện tại · đang áp · đã lưu, dịch vụ nhiệt, nhiệt độ CPU/GPU/pin và log gần nhất; tự khởi động lại daemon nếu bị dừng.'
+            },
+            {
+              tag: 'Nền tảng v2.9.6', cls: 'tag-safe',
+              h: 'Tắt thermal · PEM · RSC FAS · WALT',
+              p: 'Dừng <code>thermal-engine</code> &amp; perf HAL, chặn <code>com.vivo.pem</code> (bind-mount RAM <code>UtilPlugin</code>), khóa <code>/sys/rsc/fas</code>, gỡ <code>msm_performance</code>, mở trần <code>sched_fmax_cap</code>, lọc zygote <code>PPid == 1</code>. 100% RAM + <code>skip_mount</code>.'
+            }
+          ],
+          installHeading: '🚀 Hướng dẫn cài đặt',
+          steps: [
+            'Tải file <strong>vivo_iqoo_thermal_killer_v2.9.15-unlock.zip</strong> từ nút tải ở trên.',
+            'Mở <strong>KernelSU / KernelSU Next / APatch / Magisk</strong> → <strong>Mô-đun</strong> → <strong>Cài đặt từ bộ nhớ</strong> và chọn file ZIP.',
+            'Khởi động lại máy để kích hoạt. Kiểm tra nhật ký hoạt động bằng lệnh:'
+          ],
+          copy: 'Sao chép',
+          copied: '✓ Đã chép',
+          warnTitle: '⚠️ Lưu ý an toàn khi tắt kiểm soát nhiệt độ',
+          warnBody: 'Module gỡ giới hạn nhiệt phần mềm CPU/GPU để đạt hiệu năng tối đa (vẫn giữ nguyên bảo vệ pin/sạc/BCL). Khuyến nghị chỉ mở trần <code>scaling_max_freq</code> và giữ <code>scaling_min_freq</code> ở mặc định (<code>364 / 480 MHz</code>, GPU min <code>255 MHz</code>). Tránh khóa cứng <code>min = max</code> liên tục khi không có tản nhiệt ngoài (sò lạnh).',
+          authorName: '@huyzxr · Tối ưu v2.9.15-unlock',
+          authorMeta: 'Dựa trên nền tảng 酷安: 怎又心存妄想 &amp; OriginHooks · Giấy phép MIT',
+          authorGhBtn: 'Trang GitHub @huyzxr',
+          authorRelBtn: 'Tất cả bản phát hành',
+          footerText: 'vivo/iQOO Thermal Killer & Clock Unlocker · v2.9.15-unlock · MIT License',
+          langToast: 'Ngôn ngữ: Tiếng Việt'
+        },
+
+        en: {
+          pageTitle: 'vivo/iQOO Thermal Killer v2.9.15-unlock — CPU/GPU Clock Unlocker · @huyzxr',
+          pageDesc: '100% RAM runtime KernelSU / Magisk / APatch module that disables CPU/GPU thermal throttling and unlocks full clock tuning for vivo/iQOO (Snapdragon · OriginOS / FuntouchOS).',
+          themeAuto: '🌓 Auto',
+          themeDark: '🌙 Dark',
+          themeLight: '☀️ Light',
+          navDownload: '⬇️ Get v2.9.15',
+          heroTitle: 'Disable Thermal Throttling &amp; <span class="grad-text">Unlock CPU/GPU Clocks</span>',
+          heroSub: 'Built for <strong>vivo / iQOO (OriginOS · FuntouchOS · Snapdragon)</strong>. Cleanly removes system throttling layers (<code>thermal-engine</code>, <code>PEM</code>, <code>RSC FAS</code>, <code>msm_performance</code>, <code>WALT fmax_cap</code>) so <strong>OriginManager / 3C CPU Manager / Scene / FKM</strong> can tune clocks freely without snap-backs.',
+          ctaDownload: '⬇️ Download Flashable ZIP (v2.9.15-unlock)',
+          ctaChangelog: '📜 Full Changelog',
+          ctaRepo: '⌘ Read README on GitHub',
+          stats: [
+            { k: 'Your Custom Clocks', v: '100% Kept', d: 'No more snapping back to max' },
+            { k: 'Daemon Background CPU', v: '~0.5 s/min', d: 'Down from ~1.8 s · near-zero forks' },
+            { k: 'System Partitions', v: '0 Modified', d: '100% RAM · clean Play Integrity' },
+            { k: 'Battery & Charging', v: 'Protected', d: 'Never touches chg / battery / BCL' }
+          ],
+          featHeading: '✨ Key Improvements from v2.9.15 → v2.9.6',
+          cards: [
+            {
+              tag: 'New v2.9.15 · Instant', cls: 'tag-new',
+              h: 'Instant Bus Lock &amp; Clock Re-apply on Screen-On',
+              p: 'While the screen is off, the daemon still sleeps up to 45s but polls screen state via sysfs every 2s (0 forks). The instant you wake the screen, the memory bus and clocks lock back immediately instead of waiting up to 45 seconds.'
+            },
+            {
+              tag: 'New v2.9.14 · OriginManager & Bus Lock', cls: 'tag-fix',
+              h: 'Memory Bus Lock &amp; Accurate Clock Saving',
+              p: 'Adds a <code>DDR / LLCC / L3</code> max-speed bus lock (<code>--bus-lock 1</code>, auto-released when screen is off or in Power Saving mode) and <code>--save-clocks</code> for <strong>OriginManager</strong>. For 3C/Scene, clocks must stay steady for ~4s before saving so temporary touch-boost min floors are never mis-saved.'
+            },
+            {
+              tag: 'v2.9.13 · Quick Modes', cls: 'tag-fix',
+              h: '🎮 Gaming / 🔋 Power Saving',
+              p: 'One tap in WebUI switches the whole feature group. <strong>Power Saving</strong> lets vivo PEM/FAS scale down clocks on light load while <strong>keeping thermal limits off</strong>. Also fixes disabling "Block PEM" under TempRoot (<code>nsenter -t 1 -m</code> &amp; restarting <code>com.pemPieProcess</code>).'
+            },
+            {
+              tag: 'v2.9.12 · Multilingual', cls: 'tag-fix',
+              h: '4-Language WebUI',
+              p: 'Tap 🌐 in the header to switch instantly between <strong>Tiếng Việt, English, 简体中文, and Русский</strong> without reloading. Auto-detects your device language on first launch and remembers your choice.'
+            },
+            {
+              tag: 'v2.9.11 · Stability', cls: 'tag-fix',
+              h: 'Zero Duplicate Daemons (TempRoot)',
+              p: 'Under TempRoot (<code>ksud late-load</code>), background scripts ignore SIGTERM, so <code>ksud soft-reboot</code> could spawn a second daemon alongside the old one. Now uses <strong>SIGKILL</strong> plus an <strong>ownership lock</strong>: older instances exit automatically when superseded.'
+            },
+            {
+              tag: 'v2.9.10 · Author Info', cls: 'tag-fix',
+              h: 'Source &amp; Author Card in WebUI',
+              p: 'Features the <strong>@huyzxr</strong> card with live-synced GitHub avatar, name &amp; bio from the GitHub API, quick links to source / releases / changelog, and <strong>automatic new-version alerts</strong>.'
+            },
+            {
+              tag: 'v2.9.9 · WebUI', cls: 'tag-fix',
+              h: 'Interactive Feature Toggles',
+              p: 'Tap <strong>Open</strong> in KernelSU / SukiSU / APatch to monitor live temperatures, cluster clocks, thermal status, and <strong>toggle 7 features</strong> on the fly without rebooting. Turning any feature off immediately reverts its changes.'
+            },
+            {
+              tag: 'v2.9.8 · Anti-FPS Drop', cls: 'tag-fix',
+              h: 'Lock Android Thermal Status = 0',
+              p: '<code>vendor.thermal-hal</code> flips severity ~39 times/sec around 95°C, flooding games &amp; GameCube with <strong>CRITICAL</strong> warnings that tank FPS. Locks framework status via <code>cmd thermalservice override-status 0</code> (disable with a <code>no_thermal_lock</code> file).'
+            },
+            {
+              tag: 'Fix #1 · Lowering Clocks Sticks', cls: 'tag-fix',
+              h: 'Only Tuner Apps Can Change Saved Clocks',
+              p: 'Clock changes are saved only while <strong>3C / Scene / FKM / SmartPack / Kernel Adiutor</strong> is in the foreground (+12s grace window). Any override from thermal, PEM, GameWatch, perf HAL, or soft reboot is pulled right back — even when you <strong>underclock</strong>.'
+            },
+            {
+              tag: 'Fix #2 · GPU Max Preserved', cls: 'tag-fix',
+              h: 'No Longer Forces <code>thermal_pwrlevel = 0</code>',
+              p: 'On kgsl, writing <code>max_clock_mhz</code> sets <code>thermal_pwrlevel</code>, so older versions forced the GPU back to 1100 MHz. Now only kernel <code>devfreq-kgsl</code> / <code>gpu</code> cooling devices are cleared, preserving your chosen GPU cap.'
+            },
+            {
+              tag: 'Fix #3 · Keeps Min Clocks Too', cls: 'tag-fix',
+              h: 'CPU &amp; GPU Min/Max + Auto-Apply on Boot',
+              p: 'Saves per-cluster <code>scaling_min/max_freq</code> and GPU <code>min/max_clock_mhz</code>, re-applying them automatically after boot or soft reboot — no need for "apply on boot" in 3C. Clearing cooling no longer triggers unnecessary full-clock restores.'
+            },
+            {
+              tag: 'Battery Friendly', cls: 'tag-perf',
+              h: 'Near-Zero Forks Per Cycle',
+              p: 'Reads sysfs with shell builtin <code>read</code>, sleeps via <code>read -t</code> on a FIFO instead of spawning <code>sleep</code>, batches <code>getprop</code>, and checks thermal services every 60s (immediately on override or screen-on).'
+            },
+            {
+              tag: 'Action Button', cls: 'tag-perf',
+              h: '1-Tap Status Dashboard',
+              p: 'Tap ▶ in KernelSU / SukiSU / APatch / Magisk to inspect live · applied · saved clocks, thermal services, CPU/GPU/battery temperatures, and recent logs — and auto-restart the daemon if stopped.'
+            },
+            {
+              tag: 'Core Engine · v2.9.6', cls: 'tag-safe',
+              h: 'Thermal · PEM · RSC FAS · WALT',
+              p: 'Stops <code>thermal-engine</code> &amp; perf HALs, blocks <code>com.vivo.pem</code> via RAM bind-mount on <code>UtilPlugin</code>, locks <code>/sys/rsc/fas</code>, unlocks <code>msm_performance</code> &amp; WALT <code>sched_fmax_cap</code>, filters zygote by <code>PPid == 1</code>. 100% RAM + <code>skip_mount</code>.'
+            }
+          ],
+          installHeading: '🚀 Installation Guide',
+          steps: [
+            'Download <strong>vivo_iqoo_thermal_killer_v2.9.15-unlock.zip</strong> using the download button above.',
+            'Open <strong>KernelSU / KernelSU Next / APatch / Magisk</strong> → <strong>Modules</strong> → <strong>Install from storage</strong> and select the ZIP.',
+            'Reboot your device to activate. Check the live activity log with:'
+          ],
+          copy: 'Copy',
+          copied: '✓ Copied',
+          warnTitle: '⚠️ Thermal Safety Notice',
+          warnBody: 'This module disables software CPU/GPU thermal throttling for maximum sustained performance (battery/charging/BCL protections remain intact). It is recommended to raise only <code>scaling_max_freq</code> and keep <code>scaling_min_freq</code> at stock defaults (<code>364 / 480 MHz</code>, GPU min <code>255 MHz</code>). Avoid locking <code>min = max</code> continuously without an external cooler.',
+          authorName: '@huyzxr · v2.9.15-unlock Maintainer',
+          authorMeta: 'Based on 酷安: 怎又心存妄想 &amp; OriginHooks · MIT License',
+          authorGhBtn: 'GitHub @huyzxr',
+          authorRelBtn: 'All Releases',
+          footerText: 'vivo/iQOO Thermal Killer & Clock Unlocker · v2.9.15-unlock · MIT License',
+          langToast: 'Language: English'
+        },
+
+        zh: {
+          pageTitle: 'vivo/iQOO Thermal Killer v2.9.15-unlock — 关闭温控与解锁 CPU/GPU 频率 · @huyzxr',
+          pageDesc: '适用于 vivo/iQOO (Snapdragon · OriginOS / FuntouchOS) 的 100% 纯内存运行 KernelSU / Magisk / APatch 模块，解除 CPU/GPU 温控降频并自由调节频率。',
+          themeAuto: '🌓 自动',
+          themeDark: '🌙 深色',
+          themeLight: '☀️ 浅色',
+          navDownload: '⬇️ 下载 v2.9.15',
+          heroTitle: '解除系统温控限制 &amp; <span class="grad-text">解锁 CPU/GPU 频率</span>',
+          heroSub: '专为 <strong>vivo / iQOO（OriginOS · FuntouchOS · 骁龙平台）</strong>打造。彻底移除系统限频层（<code>thermal-engine</code>、<code>PEM</code>、<code>RSC FAS</code>、<code>msm_performance</code>、<code>WALT fmax_cap</code>），让 <strong>OriginManager / 3C CPU Manager / Scene / FKM</strong> 100% 自由调频、不再回弹。',
+          ctaDownload: '⬇️ 下载卡刷包 ZIP (v2.9.15-unlock)',
+          ctaChangelog: '📜 查看完整更新日志',
+          ctaRepo: '⌘ 查看 GitHub 中文说明',
+          stats: [
+            { k: '自定义频率', v: '100% 保持', d: '不再被系统拉回或覆写' },
+            { k: '后台进程 CPU 占用', v: '~0.5 秒/分', d: '从 ~1.8 秒降至近 0 fork' },
+            { k: '系统分区修改', v: '0 修改', d: '100% 内存运行 · 不破坏完整性' },
+            { k: '充电与电池保护', v: '完整保留', d: '绝不触碰 chg / battery / BCL' }
+          ],
+          featHeading: '✨ v2.9.15 → v2.9.6 核心改进一览',
+          cards: [
+            {
+              tag: '新增 v2.9.15 · 即时响应', cls: 'tag-new',
+              h: '亮屏瞬间立即锁定总线并恢复频率',
+              p: '息屏期间后台仍最长休眠 45 秒，但每 2 秒通过 sysfs 零 fork 检测屏幕状态。一旦亮屏，立即重新锁定内存总线并应用设定频率，无需再等待长达 45 秒。'
+            },
+            {
+              tag: '新增 v2.9.14 · OriginManager 与总线锁', cls: 'tag-fix',
+              h: '锁定内存总线 &amp; 精准保存自定频率',
+              p: '新增 <code>DDR / LLCC / L3</code> 总线最高频锁定（<code>--bus-lock 1</code>，息屏或省电模式自动释放）及面向 <strong>OriginManager</strong> 的 <code>--save-clocks</code> 指令。使用 3C/Scene 时需稳定保持约 4 秒才会保存，避免误存触控提频导致的临时最低频。'
+            },
+            {
+              tag: 'v2.9.13 · 快速模式', cls: 'tag-fix',
+              h: '🎮 游戏模式 / 🔋 省电模式',
+              p: 'WebUI 一键切换整组功能。<strong>省电模式</strong>允许 vivo PEM/FAS 在轻负载时降频，同时<strong>保持温控限制关闭</strong>。并修复 TempRoot 下关闭“屏蔽 PEM”不生效的问题（在 init 挂载命名空间 <code>nsenter -t 1 -m</code> 卸载，并正确重启 <code>com.pemPieProcess</code>）。'
+            },
+            {
+              tag: 'v2.9.12 · 多语言', cls: 'tag-fix',
+              h: 'WebUI 四语切换',
+              p: '点击顶栏 🌐 按钮即可在 <strong>Tiếng Việt、English、简体中文、Русский</strong> 间即时切换，无需刷新；首次打开自动匹配系统语言并记住选择。'
+            },
+            {
+              tag: 'v2.9.11 · 稳定性', cls: 'tag-fix',
+              h: '彻底杜绝后台进程重复运行',
+              p: 'TempRoot（<code>ksud late-load</code>）环境下后台脚本会忽略 SIGTERM，导致 <code>ksud soft-reboot</code> 后新旧进程并存。现改用 <strong>SIGKILL</strong> 配合<strong>所有权锁</strong>：旧进程检测到新实例后自动退出。'
+            },
+            {
+              tag: 'v2.9.10 · 作者信息', cls: 'tag-fix',
+              h: 'WebUI 内置来源与更新提醒',
+              p: '展示作者 <strong>@huyzxr</strong> 卡片：实时同步 GitHub 头像、拉取名称与简介、直达源码 / 发行版 / 更新日志，并<strong>自动提示新版本</strong>。'
+            },
+            {
+              tag: 'v2.9.9 · WebUI', cls: 'tag-fix',
+              h: '可视化实时开关 7 项功能',
+              p: '在 KernelSU / SukiSU / APatch 中点击<strong>打开</strong>即可查看实时温度、各集群频率、温控状态，并<strong>即时开关 7 项功能</strong>，无需重启；关闭任意功能都会立即撤销对应改动。'
+            },
+            {
+              tag: 'v2.9.8 · 防掉帧', cls: 'tag-fix',
+              h: '锁定 Android 温控状态为 0',
+              p: '<code>vendor.thermal-hal</code> 在 95°C 附近每秒切换约 39 次告警级别，导致系统频繁向游戏与游戏魔盒推送 <strong>CRITICAL</strong> 警告从而主动降帧。通过 <code>cmd thermalservice override-status 0</code> 锁定状态（创建 <code>no_thermal_lock</code> 文件即可关闭）。'
+            },
+            {
+              tag: '修复 #1 · 降频不再弹回', cls: 'tag-fix',
+              h: '仅调频应用可更改已保存频率',
+              p: '仅当 <strong>3C / Scene / FKM / SmartPack / Kernel Adiutor</strong> 处于前台时（切出后宽限 12 秒）才保存新频率。温控、PEM、GameWatch、perf HAL 或软重启产生的任何覆写都会被拉回你的设定值——即便你<strong>调低</strong>了频率。'
+            },
+            {
+              tag: '修复 #2 · 保留 GPU 最高频', cls: 'tag-fix',
+              h: '不再强写 <code>thermal_pwrlevel = 0</code>',
+              p: '在 kgsl 驱动中，修改 <code>max_clock_mhz</code> 本质上就是设置 <code>thermal_pwrlevel</code>，旧版每周期清零会导致 GPU 总被拉回 1100 MHz。现仅清零内核 <code>devfreq-kgsl</code> / <code>gpu</code> 冷却设备，完整保留你的 GPU 上限。'
+            },
+            {
+              tag: '修复 #3 · 同时保持最低频', cls: 'tag-fix',
+              h: 'CPU 与 GPU 最高/最低频开机自启',
+              p: '同时保存各集群 <code>scaling_min/max_freq</code> 及 GPU <code>min/max_clock_mhz</code>，开机或软重启后自动重新应用，无需在 3C 中开启开机自启。清零 cooling 也不再触发多余的全量覆写。'
+            },
+            {
+              tag: '省电优化', cls: 'tag-perf',
+              h: '每周期接近 0 次 fork',
+              p: '使用内置 <code>read</code> 读取 sysfs，通过 FIFO <code>read -t</code> 替代 <code>sleep</code>，合并 <code>getprop</code> 调用，每 60 秒巡检一次温控服务（检测到覆写或刚亮屏时立即触发）。'
+            },
+            {
+              tag: '操作按钮', cls: 'tag-perf',
+              h: '一键查看实时状态',
+              p: '在 KernelSU / SukiSU / APatch / Magisk 中点击 ▶ 即可查看当前 / 已应用 / 已保存频率、温控服务状态、CPU/GPU/电池温度及最新日志；若后台停止会自动拉起。'
+            },
+            {
+              tag: '底层架构 · v2.9.6', cls: 'tag-safe',
+              h: '温控 · PEM · RSC FAS · WALT',
+              p: '停止 <code>thermal-engine</code> 与 perf HAL，通过内存 bind-mount <code>UtilPlugin</code> 屏蔽 <code>com.vivo.pem</code>，锁定 <code>/sys/rsc/fas</code>，解除 <code>msm_performance</code> 与 WALT <code>sched_fmax_cap</code>，按 <code>PPid == 1</code> 精准识别 zygote。100% 纯内存 + <code>skip_mount</code>。'
+            }
+          ],
+          installHeading: '🚀 安装教程',
+          steps: [
+            '点击上方按钮下载 <strong>vivo_iqoo_thermal_killer_v2.9.15-unlock.zip</strong>。',
+            '打开 <strong>KernelSU / KernelSU Next / APatch / Magisk</strong> → <strong>模块</strong> → <strong>从本地安装</strong>，选择下载的 ZIP 包。',
+            '重启设备生效。可通过以下命令查看运行日志：'
+          ],
+          copy: '复制',
+          copied: '✓ 已复制',
+          warnTitle: '⚠️ 温控安全提示',
+          warnBody: '本模块会关闭 CPU/GPU 软件层温控降频以释放极限性能（电池 / 充电 / BCL 保护保持原样）。建议仅放开 <code>scaling_max_freq</code> 上限，将 <code>scaling_min_freq</code> 保留为默认低频（<code>364 / 480 MHz</code>，GPU 最低 <code>255 MHz</code>）。无外置散热背夹时，切勿长期锁死 <code>min = max</code>。',
+          authorName: '@huyzxr · v2.9.15-unlock 维护与优化',
+          authorMeta: '基于 酷安: 怎又心存妄想 &amp; OriginHooks · MIT 开源协议',
+          authorGhBtn: 'GitHub @huyzxr',
+          authorRelBtn: '所有发行版',
+          footerText: 'vivo/iQOO Thermal Killer & Clock Unlocker · v2.9.15-unlock · MIT License',
+          langToast: '语言：简体中文'
+        },
+
+        ru: {
+          pageTitle: 'vivo/iQOO Thermal Killer v2.9.15-unlock — Отключение троттлинга и разблокировка частот CPU/GPU · @huyzxr',
+          pageDesc: 'Модуль KernelSU / Magisk / APatch (100% RAM runtime) для отключения теплового троттлинга CPU/GPU и свободной настройки частот на vivo/iQOO (Snapdragon · OriginOS / FuntouchOS).',
+          themeAuto: '🌓 Авто',
+          themeDark: '🌙 Тёмная',
+          themeLight: '☀️ Светлая',
+          navDownload: '⬇️ Скачать v2.9.15',
+          heroTitle: 'Отключение термоконтроля и <span class="grad-text">разблокировка частот CPU/GPU</span>',
+          heroSub: 'Создан специально для <strong>vivo / iQOO (OriginOS · FuntouchOS · Snapdragon)</strong>. Полностью снимает системные ограничители (<code>thermal-engine</code>, <code>PEM</code>, <code>RSC FAS</code>, <code>msm_performance</code>, <code>WALT fmax_cap</code>), позволяя <strong>OriginManager / 3C CPU Manager / Scene / FKM</strong> свободно управлять частотами без откатов.',
+          ctaDownload: '⬇️ Скачать ZIP-модуль (v2.9.15-unlock)',
+          ctaChangelog: '📜 Полный список изменений',
+          ctaRepo: '⌘ Открыть README на GitHub',
+          stats: [
+            { k: 'Ваши частоты', v: 'Держит 100%', d: 'Больше не сбрасываются обратно' },
+            { k: 'Нагрузка службы на CPU', v: '~0,5 с/мин', d: 'Вместо ~1,8 с · почти 0 fork' },
+            { k: 'Системные разделы', v: '0 правок', d: '100% RAM · чистый Play Integrity' },
+            { k: 'Защита зарядки и АКБ', v: 'Сохранена', d: 'Не трогает chg / battery / BCL' }
+          ],
+          featHeading: '✨ Ключевые улучшения с v2.9.15 → v2.9.6',
+          cards: [
+            {
+              tag: 'Новое в v2.9.15 · Мгновенно', cls: 'tag-new',
+              h: 'Мгновенная блокировка шины и возврат частот при включении экрана',
+              p: 'При выключенном экране служба по-прежнему спит до 45 с, но каждые 2 с проверяет экран через sysfs (0 fork). Как только экран включается, шина памяти и частоты фиксируются моментально, без ожидания до 45 секунд.'
+            },
+            {
+              tag: 'Новое в v2.9.14 · OriginManager и Bus Lock', cls: 'tag-fix',
+              h: 'Блокировка шины памяти и точное сохранение частот',
+              p: 'Добавлена фиксация шины <code>DDR / LLCC / L3</code> на максимуме (<code>--bus-lock 1</code>, автоматически отпускается при выключении экрана и в режиме «Экономия») и команда <code>--save-clocks</code> для <strong>OriginManager</strong>. Для 3C/Scene сохранение происходит после ~4 с стабильности, чтобы не записать временный touch-boost.'
+            },
+            {
+              tag: 'v2.9.13 · Быстрые режимы', cls: 'tag-fix',
+              h: '🎮 Игры / 🔋 Экономия',
+              p: 'Одно нажатие в WebUI переключает весь набор функций. <strong>Экономия</strong> разрешает vivo PEM/FAS снижать частоты при лёгкой нагрузке, но <strong>оставляет термолимиты выключенными</strong>. Исправлено отключение «Блокировать PEM» при TempRoot (<code>nsenter -t 1 -m</code> и перезапуск <code>com.pemPieProcess</code>).'
+            },
+            {
+              tag: 'v2.9.12 · Мультиязычность', cls: 'tag-fix',
+              h: 'WebUI на 4 языках',
+              p: 'Кнопка 🌐 в шапке мгновенно переключает интерфейс между <strong>Tiếng Việt, English, 简体中文 и Русский</strong> без перезагрузки. При первом открытии язык определяется по системе и запоминается.'
+            },
+            {
+              tag: 'v2.9.11 · Стабильность', cls: 'tag-fix',
+              h: 'Нет дублирования фоновой службы',
+              p: 'При TempRoot (<code>ksud late-load</code>) фоновый скрипт игнорирует SIGTERM, поэтому после <code>ksud soft-reboot</code> могли работать 2 копии одновременно. Теперь используется <strong>SIGKILL</strong> и <strong>блокировка владения</strong>: старый процесс сам завершается при появлении нового.'
+            },
+            {
+              tag: 'v2.9.10 · Автор и обновления', cls: 'tag-fix',
+              h: 'Карточка автора и проверка обновлений в WebUI',
+              p: 'Карточка <strong>@huyzxr</strong> с автосинхронизацией аватара GitHub, именем и био из GitHub API, ссылками на исходники / релизы / changelog и <strong>уведомлением о новых версиях</strong>.'
+            },
+            {
+              tag: 'v2.9.9 · WebUI', cls: 'tag-fix',
+              h: 'Панель управления функциями',
+              p: 'Нажмите <strong>Открыть</strong> в KernelSU / SukiSU / APatch: смотрите температуры, частоты кластеров, термостатус и <strong>включайте/выключайте 7 функций</strong> на лету без перезагрузки. Отключение сразу откатывает изменения.'
+            },
+            {
+              tag: 'v2.9.8 · Защита от падения FPS', cls: 'tag-fix',
+              h: 'Блокировка термостатуса Android = 0',
+              p: '<code>vendor.thermal-hal</code> меняет уровень ~39 раз/с около 95°C, засыпая игры и GameCube предупреждениями <strong>CRITICAL</strong>, из-за чего падает FPS. Модуль фиксирует статус через <code>cmd thermalservice override-status 0</code> (отключается файлом <code>no_thermal_lock</code>).'
+            },
+            {
+              tag: 'Фикс #1 · Снижение частот сохраняется', cls: 'tag-fix',
+              h: 'Менять частоты могут только приложения-тюнеры',
+              p: 'Новые частоты сохраняются только пока открыты <strong>3C / Scene / FKM / SmartPack / Kernel Adiutor</strong> (+12 с после выхода). Любые вмешательства thermal, PEM, GameWatch, perf HAL или soft reboot откатываются к вашим значениям — даже при <strong>понижении</strong> частот.'
+            },
+            {
+              tag: 'Фикс #2 · Сохранение макс. частоты GPU', cls: 'tag-fix',
+              h: 'Больше не сбрасывает <code>thermal_pwrlevel = 0</code>',
+              p: 'В драйвере kgsl запись <code>max_clock_mhz</code> задаёт <code>thermal_pwrlevel</code>, из-за чего старые версии всегда поднимали GPU до 1100 МГц. Теперь очищаются только cooling device <code>devfreq-kgsl</code> / <code>gpu</code>, а ваш предел GPU сохраняется.'
+            },
+            {
+              tag: 'Фикс #3 · Сохранение минимумов', cls: 'tag-fix',
+              h: 'Мин./макс. CPU и GPU + автоприменение при загрузке',
+              p: 'Сохраняет <code>scaling_min/max_freq</code> каждого кластера и <code>min/max_clock_mhz</code> GPU, автоматически применяя их после загрузки и soft reboot — включать автозапуск в 3C не нужно.'
+            },
+            {
+              tag: 'Экономия батареи', cls: 'tag-perf',
+              h: 'Почти 0 fork за цикл',
+              p: 'Чтение sysfs встроенным <code>read</code>, сон через <code>read -t</code> по FIFO вместо <code>sleep</code>, объединённый <code>getprop</code> и проверка термосервисов раз в 60 с (или мгновенно при перезаписи / включении экрана).'
+            },
+            {
+              tag: 'Кнопка Action', cls: 'tag-perf',
+              h: 'Статус в одно касание',
+              p: 'Нажмите ▶ в KernelSU / SukiSU / APatch / Magisk, чтобы увидеть текущие · применённые · сохранённые частоты, статус термосервисов, температуры CPU/GPU/АКБ и свежий лог; при остановке служба перезапустится сама.'
+            },
+            {
+              tag: 'База · v2.9.6', cls: 'tag-safe',
+              h: 'Thermal · PEM · RSC FAS · WALT',
+              p: 'Остановка <code>thermal-engine</code> и perf HAL, блокировка <code>com.vivo.pem</code> (RAM bind-mount <code>UtilPlugin</code>), заморозка <code>/sys/rsc/fas</code>, разблокировка <code>msm_performance</code> и WALT <code>sched_fmax_cap</code>, фильтр zygote по <code>PPid == 1</code>. 100% RAM + <code>skip_mount</code>.'
+            }
+          ],
+          installHeading: '🚀 Установка',
+          steps: [
+            'Скачайте файл <strong>vivo_iqoo_thermal_killer_v2.9.15-unlock.zip</strong> по кнопке выше.',
+            'Откройте <strong>KernelSU / KernelSU Next / APatch / Magisk</strong> → <strong>Модули</strong> → <strong>Установить из хранилища</strong> и выберите ZIP-архив.',
+            'Перезагрузите устройство. Проверить журнал работы можно командой:'
+          ],
+          copy: 'Копировать',
+          copied: '✓ Скопировано',
+          warnTitle: '⚠️ Предупреждение о перегреве',
+          warnBody: 'Модуль отключает программный троттлинг CPU/GPU ради максимальной производительности (защита батареи, зарядки и BCL остаётся активной). Рекомендуется поднимать только верхний предел <code>scaling_max_freq</code>, оставляя <code>scaling_min_freq</code> на заводских значениях (<code>364 / 480 МГц</code>, GPU min <code>255 МГц</code>). Не фиксируйте <code>min = max</code> надолго без внешнего кулера.',
+          authorName: '@huyzxr · Оптимизация v2.9.15-unlock',
+          authorMeta: 'На основе 酷安: 怎又心存妄想 и OriginHooks · Лицензия MIT',
+          authorGhBtn: 'GitHub @huyzxr',
+          authorRelBtn: 'Все релизы',
+          footerText: 'vivo/iQOO Thermal Killer & Clock Unlocker · v2.9.15-unlock · MIT License',
+          langToast: 'Язык: русский'
+        }
+      };
+
       var root = document.documentElement;
-      var btn = document.getElementById('themeBtn');
-      var saved = localStorage.getItem('vtk_theme') || 'auto';
-      root.setAttribute('data-theme', saved);
-      function label(t) {
-        return t === 'dark' ? '🌙 Tối' : t === 'light' ? '☀️ Sáng' : '🌓 Tự động';
+      var themeBtn = document.getElementById('themeBtn');
+      var langSelect = document.getElementById('langSelect');
+      var langLabel = document.getElementById('langLabel');
+      var copyBtn = document.getElementById('copyBtn');
+      var toastEl = document.getElementById('toast');
+      var toastTimer = null;
+
+      function getParamLang() {
+        try {
+          var p = new URLSearchParams(window.location.search).get('lang');
+          if (p) {
+            p = p.toLowerCase().slice(0, 2);
+            if (LANGS.indexOf(p) >= 0) return p;
+          }
+        } catch (e) {}
+        return null;
       }
-      btn.textContent = label(saved);
-      btn.addEventListener('click', function () {
-        var cur = root.getAttribute('data-theme') || 'auto';
-        var next = cur === 'auto' ? 'dark' : cur === 'dark' ? 'light' : 'auto';
-        root.setAttribute('data-theme', next);
-        localStorage.setItem('vtk_theme', next);
-        btn.textContent = label(next);
+
+      function detectLang() {
+        var fromUrl = getParamLang();
+        if (fromUrl) return fromUrl;
+        try {
+          var saved = localStorage.getItem('vtk_lang');
+          if (LANGS.indexOf(saved) >= 0) return saved;
+        } catch (e) {}
+        var nav = String(navigator.language || 'vi').toLowerCase().slice(0, 2);
+        return LANGS.indexOf(nav) >= 0 ? nav : 'en';
+      }
+
+      var currentLang = detectLang();
+      var currentTheme = 'auto';
+      try { currentTheme = localStorage.getItem('vtk_theme') || 'auto'; } catch (e) {}
+      root.setAttribute('data-theme', currentTheme);
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('show');
+        }, 2000);
+      }
+
+      function updateThemeLabel() {
+        var d = I18N[currentLang];
+        themeBtn.textContent = currentTheme === 'dark'
+          ? d.themeDark
+          : currentTheme === 'light'
+            ? d.themeLight
+            : d.themeAuto;
+      }
+
+      function renderLang(lang, announce) {
+        if (LANGS.indexOf(lang) < 0) lang = 'vi';
+        currentLang = lang;
+        try { localStorage.setItem('vtk_lang', lang); } catch (e) {}
+
+        var d = I18N[lang];
+        root.setAttribute('lang', HTML_LANG[lang]);
+        document.title = d.pageTitle;
+        var metaDesc = document.querySelector('meta[name="description"]');
+        if (metaDesc) metaDesc.setAttribute('content', d.pageDesc);
+
+        langSelect.value = lang;
+        langLabel.textContent = SHORT[lang];
+        updateThemeLabel();
+
+        document.getElementById('navDlBtn').textContent = d.navDownload;
+        document.getElementById('heroTitle').innerHTML = d.heroTitle;
+        document.getElementById('heroSub').innerHTML = d.heroSub;
+        document.getElementById('ctaDownload').textContent = d.ctaDownload;
+        document.getElementById('ctaChangelog').textContent = d.ctaChangelog;
+        var ctaRepo = document.getElementById('ctaRepo');
+        ctaRepo.textContent = d.ctaRepo;
+        ctaRepo.href = README_URL[lang];
+
+        document.getElementById('statsGrid').innerHTML = d.stats.map(function (s) {
+          return '<div class="stat-card">' +
+            '<div class="stat-k">' + s.k + '</div>' +
+            '<div class="stat-v">' + s.v + '</div>' +
+            '<div class="stat-d">' + s.d + '</div>' +
+          '</div>';
+        }).join('');
+
+        document.getElementById('featHeading').textContent = d.featHeading;
+        document.getElementById('cardsGrid').innerHTML = d.cards.map(function (c) {
+          return '<article class="card">' +
+            '<span class="card-tag ' + c.cls + '">' + c.tag + '</span>' +
+            '<h3>' + c.h + '</h3>' +
+            '<p>' + c.p + '</p>' +
+          '</article>';
+        }).join('');
+
+        document.getElementById('installHeading').textContent = d.installHeading;
+        document.getElementById('stepsList').innerHTML = d.steps.map(function (text, idx) {
+          return '<div class="step">' +
+            '<span class="step-num">' + (idx + 1) + '</span>' +
+            '<div>' + text + '</div>' +
+          '</div>';
+        }).join('');
+
+        copyBtn.textContent = d.copy;
+        document.getElementById('warnTitle').textContent = d.warnTitle;
+        document.getElementById('warnBody').innerHTML = d.warnBody;
+        document.getElementById('authorName').textContent = d.authorName;
+        document.getElementById('authorMeta').innerHTML = d.authorMeta;
+        document.getElementById('authorGhBtn').textContent = d.authorGhBtn;
+        document.getElementById('authorRelBtn').textContent = d.authorRelBtn;
+        document.getElementById('footerText').textContent = d.footerText;
+
+        var chips = document.querySelectorAll('[data-lang]');
+        for (var i = 0; i < chips.length; i++) {
+          chips[i].classList.toggle('active', chips[i].getAttribute('data-lang') === lang);
+        }
+
+        if (announce) {
+          try {
+            var url = new URL(window.location.href);
+            if (url.searchParams.has('lang')) {
+              url.searchParams.set('lang', lang);
+              window.history.replaceState(null, '', url.toString());
+            }
+          } catch (e) {}
+          showToast(d.langToast);
+        }
+      }
+
+      themeBtn.addEventListener('click', function () {
+        currentTheme = currentTheme === 'auto' ? 'dark' : currentTheme === 'dark' ? 'light' : 'auto';
+        root.setAttribute('data-theme', currentTheme);
+        try { localStorage.setItem('vtk_theme', currentTheme); } catch (e) {}
+        updateThemeLabel();
       });
+
+      langSelect.addEventListener('change', function () {
+        renderLang(this.value, true);
+      });
+
+      var langButtons = document.querySelectorAll('[data-lang]');
+      for (var i = 0; i < langButtons.length; i++) {
+        langButtons[i].addEventListener('click', function () {
+          renderLang(this.getAttribute('data-lang'), true);
+        });
+      }
+
+      copyBtn.addEventListener('click', function () {
+        var cmd = document.getElementById('logCmd').textContent;
+        var done = function () {
+          copyBtn.textContent = I18N[currentLang].copied;
+          showToast(I18N[currentLang].copied);
+          setTimeout(function () {
+            copyBtn.textContent = I18N[currentLang].copy;
+          }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(cmd).then(done).catch(function () {});
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = cmd;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); done(); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+      });
+
+      renderLang(currentLang, false);
     })();
   </script>
 </body>
