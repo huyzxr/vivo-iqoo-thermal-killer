@@ -1,5 +1,14 @@
 # Lịch sử phiên bản (Changelog)
 
+## v2.9.12-unlock (versionCode 41) — 2026-12-26
+
+### WebUI đa ngôn ngữ
+- Thêm nút 🌐 trên thanh tiêu đề để chọn ngôn ngữ giao diện: **Tiếng Việt, English, 中文（简体）, Русский**.
+- Đổi ngôn ngữ có hiệu lực ngay (không tải lại trang), kể cả dữ liệu đang hiển thị: trạng thái nhiệt, tên cụm CPU, thông báo, hộp xác nhận, thông tin GitHub; ngày và dấu thập phân theo từng ngôn ngữ.
+- Lần đầu mở tự chọn theo ngôn ngữ của máy (không phải vi / zh / ru thì dùng tiếng Anh) và ghi nhớ lựa chọn.
+- Nhật ký vẫn do tiến trình nền ghi bằng tiếng Việt (có ghi chú ở các ngôn ngữ khác).
+- Màn hình hẹp (< 380px): nhãn trạng thái chỉ hiện chấm màu để tiêu đề không bị cắt.
+
 ## v2.9.11-unlock (versionCode 40) — 2026-12-25
 
 ### Sửa lỗi chạy trùng tiến trình nền (root TempRoot / `ksud late-load`)

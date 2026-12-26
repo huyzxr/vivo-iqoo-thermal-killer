@@ -153,6 +153,15 @@ body{padding:calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bot
 .lk .tx span{display:block;font-size:12.5px;color:var(--t2);margin-top:1px;overflow-wrap:anywhere}
 .lk .chev{color:var(--t3);font-size:18px;flex:none}
 .badge-new{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:var(--r-pill);background:var(--green-s);color:var(--green);font-size:11.5px;font-weight:700;vertical-align:1px}
+
+/* Chọn ngôn ngữ */
+.title h1,.title p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lang{position:relative;flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  background:var(--card-2);font-size:17px;line-height:1;cursor:pointer}
+.lang:active{opacity:.6}
+.lang select{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;font-size:16px;cursor:pointer;-webkit-appearance:none;appearance:none}
+.log-note{display:none;padding:0 16px 10px;font-size:12px;color:var(--t3)}
+@media (max-width:380px){ #dtext{display:none} .pill{padding:7px} .top-row{gap:8px} }
 </style>
 </head>
 <body>
@@ -162,76 +171,85 @@ body{padding:calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bot
       <div class="logo">🔥</div>
       <div class="title">
         <h1>Thermal Killer</h1>
-        <p id="ver">vivo / iQOO · đang tải…</p>
+        <p id="ver" data-i18n="ver_loading">vivo / iQOO · đang tải…</p>
       </div>
+      <label class="lang" id="lang-btn" title="Language">🌐
+        <select id="lang" aria-label="Language">
+          <option value="vi">Tiếng Việt</option>
+          <option value="en">English</option>
+          <option value="zh">中文（简体）</option>
+          <option value="ru">Русский</option>
+        </select>
+      </label>
       <span class="pill" id="dpill"><span class="dot"></span><span id="dtext">…</span></span>
     </div>
   </header>
 
-  <div class="preview" id="preview">Đang xem trước trong trình duyệt — mở từ KernelSU / SukiSU để điều khiển thật.</div>
+  <div class="preview" id="preview" data-i18n="preview">Đang xem trước trong trình duyệt — mở từ KernelSU / SukiSU để điều khiển thật.</div>
 
-  <div class="sec">Nhiệt độ</div>
+  <div class="sec" data-i18n="sec_temp">Nhiệt độ</div>
   <div class="card">
     <div class="temps">
       <div class="tile" id="t-cpu"><div class="k">CPU</div><div class="v">–</div></div>
       <div class="tile" id="t-gpu"><div class="k">GPU</div><div class="v">–</div></div>
-      <div class="tile" id="t-skin"><div class="k">Vỏ máy</div><div class="v">–</div></div>
-      <div class="tile" id="t-bat"><div class="k">Pin</div><div class="v">–</div></div>
+      <div class="tile" id="t-skin"><div class="k" data-i18n="t_skin">Vỏ máy</div><div class="v">–</div></div>
+      <div class="tile" id="t-bat"><div class="k" data-i18n="t_bat">Pin</div><div class="v">–</div></div>
     </div>
     <div class="row">
       <div class="ic" style="background:var(--indigo)">🛡️</div>
-      <div class="tx"><b>Trạng thái nhiệt Android</b><span id="thermal-sub">–</span></div>
+      <div class="tx"><b data-i18n="thermal_title">Trạng thái nhiệt Android</b><span id="thermal-sub">–</span></div>
       <div class="val" id="thermal-val">–</div>
     </div>
     <div class="row">
       <div class="ic" style="background:var(--teal)">⚙️</div>
-      <div class="tx"><b>Dịch vụ nhiệt hệ thống</b><span id="svc-sub">–</span></div>
+      <div class="tx"><b data-i18n="svc_title">Dịch vụ nhiệt hệ thống</b><span id="svc-sub">–</span></div>
       <div class="val" id="svc-val">–</div>
     </div>
   </div>
 
-  <div class="sec">Xung nhịp</div>
+  <div class="sec" data-i18n="sec_clock">Xung nhịp</div>
   <div class="card">
     <div class="clk" id="clk"></div>
   </div>
-  <div class="foot">Chỉnh xung trong 3C CPU Manager / Scene khi app đang mở — module tự lưu và giữ đúng mức đó.</div>
+  <div class="foot" data-i18n="clock_foot">Chỉnh xung trong 3C CPU Manager / Scene khi app đang mở — module tự lưu và giữ đúng mức đó.</div>
 
-  <div class="sec">Tính năng</div>
+  <div class="sec" data-i18n="sec_feat">Tính năng</div>
   <div class="card" id="features"></div>
-  <div class="foot">Bật/tắt có hiệu lực ngay, không cần khởi động lại. Tắt tính năng nào thì module hoàn tác luôn phần đó.</div>
+  <div class="foot" data-i18n="feat_foot">Bật/tắt có hiệu lực ngay, không cần khởi động lại. Tắt tính năng nào thì module hoàn tác luôn phần đó.</div>
 
-  <div class="sec">Thao tác</div>
+  <div class="sec" data-i18n="sec_actions">Thao tác</div>
   <div class="btns">
-    <button class="btn" id="b-refresh">↻ Làm mới</button>
-    <button class="btn" id="b-restart">⟲ Khởi động lại nền</button>
-    <button class="btn red full" id="b-reset">Đặt lại mức xung đã lưu</button>
+    <button class="btn" id="b-refresh" data-i18n="b_refresh">↻ Làm mới</button>
+    <button class="btn" id="b-restart" data-i18n="b_restart">⟲ Khởi động lại nền</button>
+    <button class="btn red full" id="b-reset" data-i18n="b_reset">Đặt lại mức xung đã lưu</button>
   </div>
 
-  <div class="sec">Nhật ký</div>
+  <div class="sec" data-i18n="sec_log">Nhật ký</div>
   <div class="card">
     <div class="log-bar">
-      <button class="link" id="b-log">Tải lại</button>
-      <button class="link red" id="b-clearlog">Xóa nhật ký</button>
+      <button class="link" id="b-log" data-i18n="b_log">Tải lại</button>
+      <button class="link red" id="b-clearlog" data-i18n="b_clearlog">Xóa nhật ký</button>
     </div>
+    <div class="log-note" id="log-note" data-i18n="log_note"></div>
     <pre class="log" id="log">…</pre>
   </div>
 
-  <div class="sec">Nguồn &amp; tác giả</div>
+  <div class="sec" data-i18n="sec_about">Nguồn &amp; tác giả</div>
   <div class="card">
     <div class="au">
       <div class="av" id="au-av">H<img id="au-img" alt="huyzxr" decoding="async" referrerpolicy="no-referrer"></div>
       <div class="tx">
         <b id="au-name">huyzxr</b>
-        <span class="role">Tác giả bản Việt hóa · vá lỗi, tối ưu &amp; phát hành</span>
+        <span class="role" data-i18n="au_role">Tác giả bản Việt hóa · vá lỗi, tối ưu &amp; phát hành</span>
         <span class="bio" id="au-bio" style="display:none"></span>
-        <span class="meta" id="au-meta">Avatar tự đồng bộ từ GitHub</span>
+        <span class="meta" id="au-meta" data-i18n="au_meta_default">Avatar tự đồng bộ từ GitHub</span>
       </div>
     </div>
     <div class="au sub">
       <div class="av sm">酷</div>
       <div class="tx">
         <b>酷安: 怎又心存妄想 · OriginHooks</b>
-        <span class="role">Nền tảng gốc của module</span>
+        <span class="role" data-i18n="orig_role">Nền tảng gốc của module</span>
       </div>
     </div>
     <button class="lk" data-url="https://github.com/huyzxr">
@@ -240,22 +258,22 @@ body{padding:calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bot
     </button>
     <button class="lk" data-url="https://github.com/huyzxr/vivo-iqoo-thermal-killer">
       <div class="ic" style="background:var(--indigo)">⌘</div>
-      <div class="tx"><b>Mã nguồn</b><span id="src-meta">github.com/huyzxr/vivo-iqoo-thermal-killer</span></div><div class="chev">›</div>
+      <div class="tx"><b data-i18n="lk_src">Mã nguồn</b><span id="src-meta">github.com/huyzxr/vivo-iqoo-thermal-killer</span></div><div class="chev">›</div>
     </button>
     <button class="lk" data-url="https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/latest">
       <div class="ic" style="background:var(--green)">⬇</div>
-      <div class="tx"><b>Bản phát hành <span class="badge-new" id="rel-new" style="display:none">Có bản mới</span></b><span id="rel-meta">Đang kiểm tra…</span></div><div class="chev">›</div>
+      <div class="tx"><b><span data-i18n="lk_rel">Bản phát hành</span> <span class="badge-new" id="rel-new" style="display:none" data-i18n="rel_new">Có bản mới</span></b><span id="rel-meta" data-i18n="rel_checking">Đang kiểm tra…</span></div><div class="chev">›</div>
     </button>
     <button class="lk" data-url="https://huyzxr.github.io/vivo-iqoo-thermal-killer/">
       <div class="ic" style="background:var(--blue)">🌐</div>
-      <div class="tx"><b>Trang giới thiệu</b><span>huyzxr.github.io/vivo-iqoo-thermal-killer</span></div><div class="chev">›</div>
+      <div class="tx"><b data-i18n="lk_site">Trang giới thiệu</b><span>huyzxr.github.io/vivo-iqoo-thermal-killer</span></div><div class="chev">›</div>
     </button>
     <button class="lk" data-url="https://github.com/huyzxr/vivo-iqoo-thermal-killer/blob/main/CHANGELOG.md">
       <div class="ic" style="background:var(--orange)">📝</div>
-      <div class="tx"><b>Lịch sử thay đổi</b><span>CHANGELOG.md</span></div><div class="chev">›</div>
+      <div class="tx"><b data-i18n="lk_changelog">Lịch sử thay đổi</b><span>CHANGELOG.md</span></div><div class="chev">›</div>
     </button>
   </div>
-  <div class="foot">MIT License · Thông tin tác giả cập nhật trực tiếp từ GitHub khi có mạng.</div>
+  <div class="foot" data-i18n="about_foot">MIT License · Thông tin tác giả cập nhật trực tiếp từ GitHub khi có mạng.</div>
 </div>
 
 <div id="toast"></div>
@@ -263,29 +281,229 @@ body{padding:calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bot
   <div class="sheet">
     <h3 id="sh-t"></h3>
     <p id="sh-p"></p>
-    <div class="acts"><button id="sh-no">Hủy</button><button id="sh-yes" class="red">Đồng ý</button></div>
+    <div class="acts"><button id="sh-no" data-i18n="sh_no">Hủy</button><button id="sh-yes" class="red">Đồng ý</button></div>
   </div>
 </div>
-
 <script>
 'use strict';
 var MOD = '/data/adb/modules/vivo_iqoo_thermal_killer';
 var SVC = 'sh ' + MOD + '/service.sh';
 
-// key → [tiêu đề, mô tả, biểu tượng, màu]
+// ---- Ngôn ngữ (vi · en · zh · ru)
+var I18N = {
+  vi: {
+    ver_loading: 'vivo / iQOO · đang tải…',
+    preview: 'Đang xem trước trong trình duyệt — mở từ KernelSU / SukiSU để điều khiển thật.',
+    sec_temp: 'Nhiệt độ', t_skin: 'Vỏ máy', t_bat: 'Pin',
+    thermal_title: 'Trạng thái nhiệt Android', svc_title: 'Dịch vụ nhiệt hệ thống',
+    sec_clock: 'Xung nhịp',
+    clock_foot: 'Chỉnh xung trong 3C CPU Manager / Scene khi app đang mở — module tự lưu và giữ đúng mức đó.',
+    sec_feat: 'Tính năng',
+    feat_foot: 'Bật/tắt có hiệu lực ngay, không cần khởi động lại. Tắt tính năng nào thì module hoàn tác luôn phần đó.',
+    sec_actions: 'Thao tác', b_refresh: '↻ Làm mới', b_restart: '⟲ Khởi động lại nền', b_reset: 'Đặt lại mức xung đã lưu',
+    sec_log: 'Nhật ký', b_log: 'Tải lại', b_clearlog: 'Xóa nhật ký', log_note: '', log_empty: '(trống)',
+    sec_about: 'Nguồn & tác giả',
+    au_role: 'Tác giả bản Việt hóa · vá lỗi, tối ưu & phát hành',
+    au_meta_default: 'Avatar tự đồng bộ từ GitHub', orig_role: 'Nền tảng gốc của module',
+    lk_src: 'Mã nguồn', lk_rel: 'Bản phát hành', rel_new: 'Có bản mới', rel_checking: 'Đang kiểm tra…',
+    lk_site: 'Trang giới thiệu', lk_changelog: 'Lịch sử thay đổi',
+    about_foot: 'MIT License · Thông tin tác giả cập nhật trực tiếp từ GitHub khi có mạng.',
+    sh_no: 'Hủy', sh_yes: 'Đồng ý',
+    f_stop_services: 'Dừng dịch vụ nhiệt hệ thống', fd_stop_services: 'thermal-engine, poweropt, perf HAL, vperf. Tắt: bật lại các dịch vụ đã dừng.',
+    f_clear_cooling: 'Gỡ bóp xung của kernel', fd_clear_cooling: 'Đưa cooling device CPU/GPU về 0. Luôn giữ bảo vệ sạc / pin / BCL.',
+    f_thermal_lock: 'Khóa trạng thái nhiệt Android', fd_thermal_lock: 'Game & GameCube không nhận cảnh báo nhiệt → không tự hạ FPS.',
+    f_clock_keep: 'Giữ mức xung đã chỉnh', fd_clock_keep: 'Chỉ 3C / Scene đang mở mới đổi được xung; tự áp lại sau khởi động.',
+    f_block_pem: 'Chặn vivo PEM', fd_block_pem: 'Bind-mount RAM UtilPlugin để com.vivo.pem không ghi đè xung CPU.',
+    f_lock_fas: 'Khóa vivo RSC FAS', fd_lock_fas: 'Tắt & khóa FAS/FLA để GameWatch không tự hạ trần CPU.',
+    f_unlock_kernel: 'Gỡ trần xung kernel', fd_unlock_kernel: 'msm_performance, WALT sched_fmax_cap, sched_boost.',
+    toast_on: 'Đã bật: {n}', toast_off: 'Đã tắt: {n}',
+    toast_nodaemon: 'Tiến trình nền chưa chạy — bấm "Khởi động lại nền" để áp dụng',
+    toast_setfail: 'Không đổi được: {e}', err: 'lỗi',
+    c_policy0: 'Cụm nhỏ · lõi 0–2', c_policy3: 'Cụm lớn · lõi 3–6', c_policy7: 'Cụm Prime · lõi 7',
+    running: 'Đang chạy', stopped: 'Đã dừng',
+    th_names: ['Bình thường', 'Nhẹ', 'Vừa', 'Nặng', 'Nguy cấp', 'Khẩn cấp', 'Tắt máy'],
+    th_locked: 'Đã khóa — game không nhận cảnh báo nhiệt', th_unlocked: 'Không khóa — Android báo trạng thái thật',
+    svc_n_running: '{n} đang chạy', svc_all_stopped: 'Đã dừng hết',
+    clk_diff: 'Đang áp {a} · đã lưu {s}', clk_same: 'Dải {a} MHz · khớp mức đã lưu',
+    status_fail: 'Không đọc được trạng thái ({e})', refreshed: 'Đã làm mới',
+    restarted: 'Đã khởi động lại tiến trình nền', restart_fail: 'Khởi động lại thất bại',
+    reset_title: 'Đặt lại mức xung?',
+    reset_text: 'Xóa mức xung đã lưu và trở về mặc định mở hết (min thấp nhất, max cao nhất của phần cứng). Sau đó bạn có thể chỉnh lại trong 3C.',
+    reset_yes: 'Đặt lại', reset_done: 'Đã đặt lại mức xung', failed: 'Thất bại',
+    clearlog_title: 'Xóa nhật ký?', clearlog_text: 'Toàn bộ nhật ký hoạt động của module sẽ bị xóa.',
+    clearlog_yes: 'Xóa', clearlog_done: 'Đã xóa nhật ký',
+    rel_latest: 'Mới nhất: {v}', rel_using: 'đang dùng {v}', rel_uptodate: 'bạn đang dùng bản mới nhất',
+    au_repos: '{n} repo', au_followers: '{n} người theo dõi', au_sync: 'avatar tự đồng bộ',
+    src_meta: '★ {s} · {f} fork · {l}', link_fail: 'Không mở được liên kết', lang_set: 'Ngôn ngữ: Tiếng Việt'
+  },
+  en: {
+    ver_loading: 'vivo / iQOO · loading…',
+    preview: 'Browser preview — open from KernelSU / SukiSU to control the device.',
+    sec_temp: 'Temperature', t_skin: 'Skin', t_bat: 'Battery',
+    thermal_title: 'Android thermal status', svc_title: 'System thermal services',
+    sec_clock: 'Clocks',
+    clock_foot: 'Tune clocks in 3C CPU Manager / Scene while the app is open — the module saves and keeps exactly that level.',
+    sec_feat: 'Features',
+    feat_foot: 'Changes apply instantly, no reboot needed. Turning a feature off undoes what it changed.',
+    sec_actions: 'Actions', b_refresh: '↻ Refresh', b_restart: '⟲ Restart daemon', b_reset: 'Reset saved clocks',
+    sec_log: 'Log', b_log: 'Reload', b_clearlog: 'Clear log', log_note: 'The log is written by the module in Vietnamese.', log_empty: '(empty)',
+    sec_about: 'Source & author',
+    au_role: 'Vietnamese edition author · fixes, optimization & releases',
+    au_meta_default: 'Avatar synced live from GitHub', orig_role: 'Original base of the module',
+    lk_src: 'Source code', lk_rel: 'Releases', rel_new: 'Update available', rel_checking: 'Checking…',
+    lk_site: 'Project page', lk_changelog: 'Changelog',
+    about_foot: 'MIT License · Author info is updated live from GitHub when online.',
+    sh_no: 'Cancel', sh_yes: 'OK',
+    f_stop_services: 'Stop system thermal services', fd_stop_services: 'thermal-engine, poweropt, perf HAL, vperf. Off: restarts the stopped services.',
+    f_clear_cooling: 'Remove kernel throttling', fd_clear_cooling: 'Resets CPU/GPU cooling devices to 0. Charging / battery / BCL protection is always kept.',
+    f_thermal_lock: 'Lock Android thermal status', fd_thermal_lock: 'Games & GameCube get no thermal warnings → no automatic FPS drops.',
+    f_clock_keep: 'Keep your clock settings', fd_clock_keep: 'Only 3C / Scene (while open) can change clocks; re-applied after boot.',
+    f_block_pem: 'Block vivo PEM', fd_block_pem: 'RAM bind-mount of UtilPlugin so com.vivo.pem can\'t override CPU clocks.',
+    f_lock_fas: 'Lock vivo RSC FAS', fd_lock_fas: 'Disables & locks FAS/FLA so GameWatch can\'t lower the CPU cap.',
+    f_unlock_kernel: 'Remove kernel clock caps', fd_unlock_kernel: 'msm_performance, WALT sched_fmax_cap, sched_boost.',
+    toast_on: 'Enabled: {n}', toast_off: 'Disabled: {n}',
+    toast_nodaemon: 'Daemon is not running — tap "Restart daemon" to apply',
+    toast_setfail: 'Could not change: {e}', err: 'error',
+    c_policy0: 'Little cluster · cores 0–2', c_policy3: 'Big cluster · cores 3–6', c_policy7: 'Prime cluster · core 7',
+    running: 'Running', stopped: 'Stopped',
+    th_names: ['None', 'Light', 'Moderate', 'Severe', 'Critical', 'Emergency', 'Shutdown'],
+    th_locked: 'Locked — games get no thermal warnings', th_unlocked: 'Not locked — Android reports the real status',
+    svc_n_running: '{n} running', svc_all_stopped: 'All stopped',
+    clk_diff: 'Applied {a} · saved {s}', clk_same: 'Range {a} MHz · matches saved',
+    status_fail: 'Could not read status ({e})', refreshed: 'Refreshed',
+    restarted: 'Daemon restarted', restart_fail: 'Restart failed',
+    reset_title: 'Reset clocks?',
+    reset_text: 'Clears the saved clocks and returns to fully open defaults (hardware min / max). You can tune again in 3C afterwards.',
+    reset_yes: 'Reset', reset_done: 'Saved clocks reset', failed: 'Failed',
+    clearlog_title: 'Clear log?', clearlog_text: 'The module\'s entire activity log will be deleted.',
+    clearlog_yes: 'Clear', clearlog_done: 'Log cleared',
+    rel_latest: 'Latest: {v}', rel_using: 'you have {v}', rel_uptodate: 'you are up to date',
+    au_repos: '{n} repos', au_followers: '{n} followers', au_sync: 'avatar synced live',
+    src_meta: '★ {s} · {f} forks · {l}', link_fail: 'Could not open the link', lang_set: 'Language: English'
+  },
+  zh: {
+    ver_loading: 'vivo / iQOO · 加载中…',
+    preview: '浏览器预览 — 请从 KernelSU / SukiSU 打开以实际控制设备。',
+    sec_temp: '温度', t_skin: '机身', t_bat: '电池',
+    thermal_title: 'Android 温控状态', svc_title: '系统温控服务',
+    sec_clock: '频率',
+    clock_foot: '请在打开 3C CPU Manager / Scene 时调整频率 — 模块会自动保存并保持该设定。',
+    sec_feat: '功能',
+    feat_foot: '开关立即生效，无需重启。关闭某项功能会同时撤销它所做的更改。',
+    sec_actions: '操作', b_refresh: '↻ 刷新', b_restart: '⟲ 重启后台进程', b_reset: '重置已保存的频率',
+    sec_log: '日志', b_log: '重新加载', b_clearlog: '清除日志', log_note: '日志由模块以越南语记录。', log_empty: '（空）',
+    sec_about: '来源与作者',
+    au_role: '越南语版作者 · 修复、优化与发布',
+    au_meta_default: '头像与 GitHub 实时同步', orig_role: '模块原始基础',
+    lk_src: '源代码', lk_rel: '发行版', rel_new: '有新版本', rel_checking: '正在检查…',
+    lk_site: '项目主页', lk_changelog: '更新日志',
+    about_foot: 'MIT 许可证 · 联网时作者信息从 GitHub 实时更新。',
+    sh_no: '取消', sh_yes: '确定',
+    f_stop_services: '停止系统温控服务', fd_stop_services: 'thermal-engine、poweropt、perf HAL、vperf。关闭：重新启动已停止的服务。',
+    f_clear_cooling: '解除内核降频', fd_clear_cooling: '将 CPU/GPU cooling device 归零。始终保留充电 / 电池 / BCL 保护。',
+    f_thermal_lock: '锁定 Android 温控状态', fd_thermal_lock: '游戏与 GameCube 收不到温控警告 → 不会自动降帧。',
+    f_clock_keep: '保持已设定的频率', fd_clock_keep: '仅在 3C / Scene 打开时才能修改频率；开机后自动重新应用。',
+    f_block_pem: '屏蔽 vivo PEM', fd_block_pem: '以内存 bind-mount 替换 UtilPlugin，使 com.vivo.pem 无法覆盖 CPU 频率。',
+    f_lock_fas: '锁定 vivo RSC FAS', fd_lock_fas: '关闭并锁定 FAS/FLA，使 GameWatch 无法降低 CPU 上限。',
+    f_unlock_kernel: '解除内核频率上限', fd_unlock_kernel: 'msm_performance、WALT sched_fmax_cap、sched_boost。',
+    toast_on: '已开启：{n}', toast_off: '已关闭：{n}',
+    toast_nodaemon: '后台进程未运行 — 请点击“重启后台进程”以生效',
+    toast_setfail: '无法更改：{e}', err: '错误',
+    c_policy0: '小核簇 · 核心 0–2', c_policy3: '大核簇 · 核心 3–6', c_policy7: '超大核 · 核心 7',
+    running: '运行中', stopped: '已停止',
+    th_names: ['正常', '轻度', '中度', '严重', '危急', '紧急', '关机'],
+    th_locked: '已锁定 — 游戏收不到温控警告', th_unlocked: '未锁定 — Android 报告真实状态',
+    svc_n_running: '{n} 个运行中', svc_all_stopped: '已全部停止',
+    clk_diff: '当前 {a} · 已保存 {s}', clk_same: '范围 {a} MHz · 与保存值一致',
+    status_fail: '无法读取状态（{e}）', refreshed: '已刷新',
+    restarted: '后台进程已重启', restart_fail: '重启失败',
+    reset_title: '重置频率？',
+    reset_text: '清除已保存的频率，恢复为完全放开的默认值（硬件最低 / 最高）。之后可在 3C 中重新调整。',
+    reset_yes: '重置', reset_done: '已重置保存的频率', failed: '失败',
+    clearlog_title: '清除日志？', clearlog_text: '模块的全部运行日志将被删除。',
+    clearlog_yes: '清除', clearlog_done: '日志已清除',
+    rel_latest: '最新：{v}', rel_using: '当前 {v}', rel_uptodate: '已是最新版本',
+    au_repos: '{n} 个仓库', au_followers: '{n} 位关注者', au_sync: '头像实时同步',
+    src_meta: '★ {s} · {f} 次复刻 · {l}', link_fail: '无法打开链接', lang_set: '语言：中文'
+  },
+  ru: {
+    ver_loading: 'vivo / iQOO · загрузка…',
+    preview: 'Предпросмотр в браузере — откройте из KernelSU / SukiSU для реального управления.',
+    sec_temp: 'Температура', t_skin: 'Корпус', t_bat: 'Батарея',
+    thermal_title: 'Термостатус Android', svc_title: 'Системные термосервисы',
+    sec_clock: 'Частоты',
+    clock_foot: 'Настраивайте частоты в 3C CPU Manager / Scene, пока приложение открыто — модуль сохранит и будет держать этот уровень.',
+    sec_feat: 'Функции',
+    feat_foot: 'Изменения применяются сразу, без перезагрузки. Выключение функции отменяет её изменения.',
+    sec_actions: 'Действия', b_refresh: '↻ Обновить', b_restart: '⟲ Перезапустить службу', b_reset: 'Сбросить сохранённые частоты',
+    sec_log: 'Журнал', b_log: 'Обновить', b_clearlog: 'Очистить журнал', log_note: 'Журнал ведётся модулем на вьетнамском языке.', log_empty: '(пусто)',
+    sec_about: 'Исходники и автор',
+    au_role: 'Автор вьетнамской версии · исправления, оптимизация и релизы',
+    au_meta_default: 'Аватар синхронизируется с GitHub', orig_role: 'Исходная основа модуля',
+    lk_src: 'Исходный код', lk_rel: 'Релизы', rel_new: 'Есть обновление', rel_checking: 'Проверка…',
+    lk_site: 'Страница проекта', lk_changelog: 'Список изменений',
+    about_foot: 'Лицензия MIT · Данные автора обновляются с GitHub при наличии сети.',
+    sh_no: 'Отмена', sh_yes: 'OK',
+    f_stop_services: 'Остановить системные термосервисы', fd_stop_services: 'thermal-engine, poweropt, perf HAL, vperf. Выкл.: перезапускает остановленные службы.',
+    f_clear_cooling: 'Снять троттлинг ядра', fd_clear_cooling: 'Сбрасывает cooling device CPU/GPU в 0. Защита зарядки / батареи / BCL всегда сохраняется.',
+    f_thermal_lock: 'Заблокировать термостатус Android', fd_thermal_lock: 'Игры и GameCube не получают тепловых предупреждений → FPS не снижается.',
+    f_clock_keep: 'Сохранять настройки частот', fd_clock_keep: 'Менять частоты могут только открытые 3C / Scene; применяются снова после загрузки.',
+    f_block_pem: 'Блокировать vivo PEM', fd_block_pem: 'Bind-mount UtilPlugin в RAM, чтобы com.vivo.pem не перезаписывал частоты CPU.',
+    f_lock_fas: 'Заблокировать vivo RSC FAS', fd_lock_fas: 'Отключает и блокирует FAS/FLA, чтобы GameWatch не снижал предел CPU.',
+    f_unlock_kernel: 'Снять ограничения частот ядра', fd_unlock_kernel: 'msm_performance, WALT sched_fmax_cap, sched_boost.',
+    toast_on: 'Включено: {n}', toast_off: 'Выключено: {n}',
+    toast_nodaemon: 'Служба не запущена — нажмите «Перезапустить службу»',
+    toast_setfail: 'Не удалось изменить: {e}', err: 'ошибка',
+    c_policy0: 'Малый кластер · ядра 0–2', c_policy3: 'Большой кластер · ядра 3–6', c_policy7: 'Prime-кластер · ядро 7',
+    running: 'Работает', stopped: 'Остановлен',
+    th_names: ['Норма', 'Лёгкий', 'Умеренный', 'Серьёзный', 'Критический', 'Аварийный', 'Выключение'],
+    th_locked: 'Заблокирован — игры не получают предупреждений', th_unlocked: 'Не заблокирован — Android сообщает реальный статус',
+    svc_n_running: 'работает: {n}', svc_all_stopped: 'Все остановлены',
+    clk_diff: 'Применено {a} · сохранено {s}', clk_same: 'Диапазон {a} МГц · совпадает с сохранённым',
+    status_fail: 'Не удалось прочитать статус ({e})', refreshed: 'Обновлено',
+    restarted: 'Служба перезапущена', restart_fail: 'Не удалось перезапустить',
+    reset_title: 'Сбросить частоты?',
+    reset_text: 'Удаляет сохранённые частоты и возвращает полностью открытые значения (мин. / макс. железа). Потом можно снова настроить в 3C.',
+    reset_yes: 'Сбросить', reset_done: 'Сохранённые частоты сброшены', failed: 'Ошибка',
+    clearlog_title: 'Очистить журнал?', clearlog_text: 'Весь журнал работы модуля будет удалён.',
+    clearlog_yes: 'Очистить', clearlog_done: 'Журнал очищен',
+    rel_latest: 'Последний: {v}', rel_using: 'у вас {v}', rel_uptodate: 'у вас последняя версия',
+    au_repos: 'репозиториев: {n}', au_followers: 'подписчиков: {n}', au_sync: 'аватар синхронизируется',
+    src_meta: '★ {s} · форков: {f} · {l}', link_fail: 'Не удалось открыть ссылку', lang_set: 'Язык: русский'
+  }
+};
+var LANGS = ['vi', 'en', 'zh', 'ru'];
+var LOCALE = {vi: 'vi-VN', en: 'en-US', zh: 'zh-CN', ru: 'ru-RU'};
+var LANG = (function(){
+  var s = null; try { s = localStorage.getItem('tk_lang'); } catch(e){}
+  if (LANGS.indexOf(s) >= 0) return s;
+  var n = String(navigator.language || 'vi').toLowerCase().slice(0, 2);
+  return LANGS.indexOf(n) >= 0 ? n : 'en';
+})();
+function t(key, vars){
+  var v = I18N[LANG][key];
+  if (v === undefined) v = I18N.vi[key];
+  if (v === undefined) return key;
+  if (vars && typeof v === 'string') v = v.replace(/\{(\w+)\}/g, function(m, k){ return vars[k] != null ? vars[k] : m; });
+  return v;
+}
+// MHz viết là МГц trong tiếng Nga
+function unitMHz(){ return LANG === 'ru' ? 'МГц' : 'MHz'; }
+
+// key → [biểu tượng, màu]; tên & mô tả lấy theo ngôn ngữ (f_<key>, fd_<key>)
 var FEATURES = [
-  ['stop_services', 'Dừng dịch vụ nhiệt hệ thống', 'thermal-engine, poweropt, perf HAL, vperf. Tắt: bật lại các dịch vụ đã dừng.', '🧊', 'var(--blue)'],
-  ['clear_cooling', 'Gỡ bóp xung của kernel', 'Đưa cooling device CPU/GPU về 0. Luôn giữ bảo vệ sạc / pin / BCL.', '❄️', 'var(--teal)'],
-  ['thermal_lock',  'Khóa trạng thái nhiệt Android', 'Game & GameCube không nhận cảnh báo nhiệt → không tự hạ FPS.', '🛡️', 'var(--indigo)'],
-  ['clock_keep',    'Giữ mức xung đã chỉnh', 'Chỉ 3C / Scene đang mở mới đổi được xung; tự áp lại sau khởi động.', '📌', 'var(--green)'],
-  ['block_pem',     'Chặn vivo PEM', 'Bind-mount RAM UtilPlugin để com.vivo.pem không ghi đè xung CPU.', '🚫', 'var(--orange)'],
-  ['lock_fas',      'Khóa vivo RSC FAS', 'Tắt & khóa FAS/FLA để GameWatch không tự hạ trần CPU.', '🔒', 'var(--red)'],
-  ['unlock_kernel', 'Gỡ trần xung kernel', 'msm_performance, WALT sched_fmax_cap, sched_boost.', '🚀', '#AF52DE']
+  ['stop_services', '🧊', 'var(--blue)'],
+  ['clear_cooling', '❄️', 'var(--teal)'],
+  ['thermal_lock',  '🛡️', 'var(--indigo)'],
+  ['clock_keep',    '📌', 'var(--green)'],
+  ['block_pem',     '🚫', 'var(--orange)'],
+  ['lock_fas',      '🔒', 'var(--red)'],
+  ['unlock_kernel', '🚀', '#AF52DE']
 ];
 
 var $ = function(id){ return document.getElementById(id); };
 var IS_KSU = (typeof ksu !== 'undefined' && ksu && typeof ksu.exec === 'function');
-var busy = {};
+var busy = {}, LAST = null, LOG_EMPTY = false;
 
 // ---- Cầu nối KernelSU (hỗ trợ cả chữ ký exec cũ và mới)
 function exec(cmd, timeoutMs){
@@ -309,7 +527,7 @@ var MOCK_F = {stop_services:1, clear_cooling:1, thermal_lock:1, clock_keep:1, bl
 function mock(cmd){
   if (cmd.indexOf('--status') > 0) {
     var f = Object.keys(MOCK_F).map(function(k){ return 'f_' + k + '=' + MOCK_F[k]; }).join('\n');
-    return 'daemon=12345\nversion=v2.9.11-unlock\n' + f +
+    return 'daemon=12345\nversion=v2.9.12-unlock\n' + f +
       '\nsnap=policy0=2016000 policy0_min=364800 policy3=2803200 policy3_min=480000 policy7=3014400 policy7_min=480000 gpu_max_mhz=1100 gpu_min_mhz=255' +
       '\nsaved=policy0=2016000 policy0_min=364800 policy3=2803200 policy3_min=480000 policy7=3014400 policy7_min=480000 gpu_max_mhz=1100 gpu_min_mhz=255' +
       '\nthermal=IsStatusOverride:true ThermalStatus:0 \ntemp_cpuss-1=78400\ntemp_gpuss-0=66100\ntemp_msm-skin-therm=46800\ntemp_battery=389' +
@@ -317,18 +535,18 @@ function mock(cmd){
       '\nservices=thermal-engine:stopped poweropt-service:stopped vivo-vperf-hal-1-0:stopped vendor.perfservice:stopped vendor.vivoperfservice:stopped\npem_block=3\nfas=0 444';
   }
   var m = cmd.match(/--set (\w+) ([01])/); if (m) { MOCK_F[m[1]] = +m[2]; return 'OK'; }
-  if (cmd.indexOf('tail') === 0) return '[12-24 14:00:48] Khởi chạy v2.9.11-unlock PID=12345\n[12-24 14:00:53] Đã khóa trạng thái nhiệt Android = 0 (thermalservice override-status)';
+  if (cmd.indexOf('tail') === 0) return '[12-24 14:00:48] Khởi chạy v2.9.12-unlock PID=12345\n[12-24 14:00:53] Đã khóa trạng thái nhiệt Android = 0 (thermalservice override-status)';
   return 'OK';
 }
 
 function toast(msg, kind){
-  var t = $('toast'); t.textContent = msg; t.className = 'show ' + (kind || '');
-  clearTimeout(toast._t); toast._t = setTimeout(function(){ t.className = ''; }, 2300);
+  var el = $('toast'); el.textContent = msg; el.className = 'show ' + (kind || '');
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ el.className = ''; }, 2300);
 }
 
 function ask(title, text, yesLabel){
   return new Promise(function(resolve){
-    $('sh-t').textContent = title; $('sh-p').textContent = text; $('sh-yes').textContent = yesLabel || 'Đồng ý';
+    $('sh-t').textContent = title; $('sh-p').textContent = text; $('sh-yes').textContent = yesLabel || t('sh_yes');
     var bg = $('sheet'); bg.classList.add('show');
     function close(v){ bg.classList.remove('show'); $('sh-yes').onclick = $('sh-no').onclick = null; resolve(v); }
     $('sh-yes').onclick = function(){ close(true); };
@@ -343,12 +561,19 @@ function buildFeatures(){
     var row = document.createElement('div'); row.className = 'row';
     row.innerHTML = '<div class="ic"></div><div class="tx"><b></b><span></span></div>' +
       '<label class="sw"><input type="checkbox"><i></i></label>';
-    var ic = row.querySelector('.ic'); ic.textContent = f[3]; ic.style.background = f[4];
-    row.querySelector('b').textContent = f[1];
-    row.querySelector('span').textContent = f[2];
+    var ic = row.querySelector('.ic'); ic.textContent = f[1]; ic.style.background = f[2];
+    row.querySelector('b').id = 'ft-' + f[0];
+    row.querySelector('span').id = 'fd-' + f[0];
     var inp = row.querySelector('input'); inp.id = 'sw-' + f[0]; inp.disabled = true;
     inp.addEventListener('change', function(){ setFeature(f[0], inp.checked, inp); });
     box.appendChild(row);
+  });
+  featureTexts();
+}
+function featureTexts(){
+  FEATURES.forEach(function(f){
+    $('ft-' + f[0]).textContent = t('f_' + f[0]);
+    $('fd-' + f[0]).textContent = t('fd_' + f[0]);
   });
 }
 
@@ -357,14 +582,13 @@ function setFeature(key, on, inp){
   busy[key] = true; inp.parentNode.classList.add('busy');
   exec(SVC + ' --set ' + key + ' ' + (on ? 1 : 0), 8000).then(function(r){
     busy[key] = false; inp.parentNode.classList.remove('busy');
-    var out = r.stdout.trim();
-    var name = FEATURES.filter(function(f){ return f[0] === key; })[0][1];
+    var out = r.stdout.trim(), name = t('f_' + key);
     if (out.indexOf('OK') === 0) {
-      toast((on ? 'Đã bật: ' : 'Đã tắt: ') + name, on ? 'ok' : '');
-      if (out === 'OK_NODAEMON') setTimeout(function(){ toast('Tiến trình nền chưa chạy — bấm "Khởi động lại nền" để áp dụng', 'err'); }, 2400);
+      toast(t(on ? 'toast_on' : 'toast_off', {n: name}), on ? 'ok' : '');
+      if (out === 'OK_NODAEMON') setTimeout(function(){ toast(t('toast_nodaemon'), 'err'); }, 2400);
     } else {
       inp.checked = !on;
-      toast('Không đổi được: ' + (out || r.stderr || 'lỗi'), 'err');
+      toast(t('toast_setfail', {e: out || r.stderr || t('err')}), 'err');
     }
     setTimeout(function(){ refresh(); loadLog(); }, 1500);
   });
@@ -385,19 +609,21 @@ function setTemp(id, raw, div, hot, warm){
   var el = $(id), n = parseInt(raw, 10);
   el.className = 'tile';
   if (isNaN(n)) { el.querySelector('.v').textContent = '–'; return; }
-  var c = n / div;
-  el.querySelector('.v').innerHTML = (Math.round(c * 10) / 10).toFixed(c >= 100 ? 0 : 1).replace('.', ',') + '<small>°</small>';
+  var c = n / div, s = (Math.round(c * 10) / 10).toFixed(c >= 100 ? 0 : 1);
+  if (LANG === 'vi' || LANG === 'ru') s = s.replace('.', ',');
+  el.querySelector('.v').innerHTML = s + '<small>°</small>';
   el.classList.add(c >= hot ? 'hot' : c >= warm ? 'warm' : 'cool');
 }
 
-var CLUSTERS = [['policy0', 'Cụm nhỏ · lõi 0–2'], ['policy3', 'Cụm lớn · lõi 3–6'], ['policy7', 'Cụm Prime · lõi 7']];
+var CLUSTERS = ['policy0', 'policy3', 'policy7'];
 
 function render(s){
+  LAST = s;
   $('ver').textContent = 'vivo / iQOO · ' + (s.version || '?');
   if (s.version && s.version !== CUR_VER) { CUR_VER = s.version; showRelease(); }
   var p = $('dpill');
-  if (s.daemon) { p.className = 'pill on'; $('dtext').textContent = 'Đang chạy'; }
-  else { p.className = 'pill off'; $('dtext').textContent = 'Đã dừng'; }
+  if (s.daemon) { p.className = 'pill on'; $('dtext').textContent = t('running'); }
+  else { p.className = 'pill off'; $('dtext').textContent = t('stopped'); }
 
   setTemp('t-cpu', s['temp_cpuss-1'] || s['temp_cpuss-0'], 1000, 90, 75);
   setTemp('t-gpu', s['temp_gpuss-0'], 1000, 85, 70);
@@ -405,18 +631,17 @@ function render(s){
   setTemp('t-bat', s.temp_battery, 10, 45, 40);
 
   var th = s.thermal || '', locked = /IsStatusOverride:true/.test(th), st = (th.match(/ThermalStatus:(\d)/) || [])[1];
-  var names = ['Bình thường', 'Nhẹ', 'Vừa', 'Nặng', 'Nguy cấp', 'Khẩn cấp', 'Tắt máy'];
-  $('thermal-val').textContent = st != null ? st + ' · ' + names[+st] : '–';
-  $('thermal-sub').textContent = locked ? 'Đã khóa — game không nhận cảnh báo nhiệt' : 'Không khóa — Android báo trạng thái thật';
+  $('thermal-val').textContent = st != null ? st + ' · ' + t('th_names')[+st] : '–';
+  $('thermal-sub').textContent = t(locked ? 'th_locked' : 'th_unlocked');
 
   var svc = (s.services || '').split(/\s+/).filter(Boolean);
   var running = svc.filter(function(x){ return /:running|:restarting/.test(x); });
-  $('svc-val').textContent = svc.length ? (running.length ? running.length + ' đang chạy' : 'Đã dừng hết') : '–';
+  $('svc-val').textContent = svc.length ? (running.length ? t('svc_n_running', {n: running.length}) : t('svc_all_stopped')) : '–';
   $('svc-sub').textContent = running.length ? running.map(function(x){ return x.split(':')[0]; }).join(', ') : 'thermal-engine, poweropt, perf HAL, vperf';
 
   var snap = parseSnap(s.snap), saved = parseSnap(s.saved), clk = $('clk');
   clk.innerHTML = '';
-  function add(name, cur, a1, a2, s1, s2, unit){
+  function add(name, cur, a1, a2, s1, s2){
     var applied = a1 + '–' + a2, sv = s1 + '–' + s2, parts = name.split(' · ');
     var row = document.createElement('div'); row.className = 'ck';
     var tx = document.createElement('div'); tx.className = 'tx';
@@ -425,19 +650,18 @@ function render(s){
     var sp = document.createElement('span');
     var diff = applied !== sv && s1 !== '–';
     sp.className = diff ? 'diff' : '';
-    sp.textContent = diff ? 'Đang áp ' + applied + ' · đã lưu ' + sv : 'Dải ' + applied + ' MHz · khớp mức đã lưu';
+    sp.textContent = diff ? t('clk_diff', {a: applied, s: sv}) : t('clk_same', {a: applied}).replace('MHz', unitMHz());
     tx.appendChild(b); tx.appendChild(sp);
     var c = document.createElement('div'); c.className = 'cur'; c.textContent = cur;
-    var sm = document.createElement('small'); sm.textContent = 'MHz'; c.appendChild(sm);
+    var sm = document.createElement('small'); sm.textContent = unitMHz(); c.appendChild(sm);
     row.appendChild(tx); row.appendChild(c); clk.appendChild(row);
   }
-  CLUSTERS.forEach(function(c){
-    var k = c[0];
-    add(c[1], mhz(s['cur_' + k]), mhz(snap[k + '_min']), mhz(snap[k]), mhz(saved[k + '_min']), mhz(saved[k]), '');
+  CLUSTERS.forEach(function(k){
+    add(t('c_' + k), mhz(s['cur_' + k]), mhz(snap[k + '_min']), mhz(snap[k]), mhz(saved[k + '_min']), mhz(saved[k]));
   });
   var g = parseInt(s.cur_gpu, 10);
   add('GPU Adreno', isNaN(g) ? '–' : Math.round(g / 1e6), snap.gpu_min_mhz || '–', snap.gpu_max_mhz || '–',
-      saved.gpu_min_mhz || '–', saved.gpu_max_mhz || '–', '');
+      saved.gpu_min_mhz || '–', saved.gpu_max_mhz || '–');
 
   FEATURES.forEach(function(f){
     var inp = $('sw-' + f[0]);
@@ -457,7 +681,7 @@ function refresh(){
     if (!r.stdout.trim()) {
       failCount++;
       if (!loadedOnce && failCount < 3) return refresh();
-      if (failCount >= 2) toast('Không đọc được trạng thái (' + (r.stderr || 'lỗi') + ')', 'err');
+      if (failCount >= 2) toast(t('status_fail', {e: r.stderr || t('err')}), 'err');
       return;
     }
     failCount = 0; loadedOnce = true;
@@ -468,37 +692,38 @@ function refresh(){
 function loadLog(){
   return exec('tail -n 80 ' + MOD + '/thermal_killer.log 2>/dev/null').then(function(r){
     var lines = r.stdout.trim().split('\n').reverse().join('\n');
-    $('log').textContent = lines || '(trống)';
+    LOG_EMPTY = !lines;
+    $('log').textContent = lines || t('log_empty');
   });
 }
 
-$('b-refresh').onclick = function(){ refresh().then(loadLog).then(function(){ toast('Đã làm mới', 'ok'); }); };
+$('b-refresh').onclick = function(){ refresh().then(loadLog).then(function(){ toast(t('refreshed'), 'ok'); }); };
 $('b-log').onclick = loadLog;
 $('b-restart').onclick = function(){
   var b = this; b.disabled = true;
   exec(SVC + ' >/dev/null 2>&1; sleep 2; ' + SVC + ' --status | head -1', 12000).then(function(r){
     b.disabled = false;
-    toast(/daemon=\d+/.test(r.stdout) ? 'Đã khởi động lại tiến trình nền' : 'Khởi động lại thất bại', /daemon=\d+/.test(r.stdout) ? 'ok' : 'err');
+    var ok = /daemon=\d+/.test(r.stdout);
+    toast(t(ok ? 'restarted' : 'restart_fail'), ok ? 'ok' : 'err');
     refresh(); loadLog();
   });
 };
 $('b-reset').onclick = function(){
-  ask('Đặt lại mức xung?', 'Xóa mức xung đã lưu và trở về mặc định mở hết (min thấp nhất, max cao nhất của phần cứng). Sau đó bạn có thể chỉnh lại trong 3C.', 'Đặt lại')
-  .then(function(ok){
+  ask(t('reset_title'), t('reset_text'), t('reset_yes')).then(function(ok){
     if (!ok) return;
     exec(SVC + ' --reset-clocks').then(function(r){
-      toast(r.stdout.indexOf('OK') === 0 ? 'Đã đặt lại mức xung' : 'Thất bại', r.stdout.indexOf('OK') === 0 ? 'ok' : 'err');
+      var good = r.stdout.indexOf('OK') === 0;
+      toast(t(good ? 'reset_done' : 'failed'), good ? 'ok' : 'err');
       setTimeout(function(){ refresh(); loadLog(); }, 1500);
     });
   });
 };
 $('b-clearlog').onclick = function(){
-  ask('Xóa nhật ký?', 'Toàn bộ nhật ký hoạt động của module sẽ bị xóa.', 'Xóa').then(function(ok){
+  ask(t('clearlog_title'), t('clearlog_text'), t('clearlog_yes')).then(function(ok){
     if (!ok) return;
-    exec(SVC + ' --clear-log').then(function(){ loadLog(); toast('Đã xóa nhật ký', 'ok'); });
+    exec(SVC + ' --clear-log').then(function(){ loadLog(); toast(t('clearlog_done'), 'ok'); });
   });
 };
-
 
 // ---- Nguồn & tác giả (avatar / hồ sơ / bản phát hành đồng bộ trực tiếp từ GitHub)
 var GH_USER = 'huyzxr', GH_REPO = 'huyzxr/vivo-iqoo-thermal-killer';
@@ -527,20 +752,24 @@ function verNum(v){ return (String(v || '').match(/\d+/g) || []).map(Number); }
 function newer(a, b){ var x = verNum(a), y = verNum(b); for (var i = 0; i < Math.max(x.length, y.length); i++){ var p = x[i] || 0, q = y[i] || 0; if (p !== q) return p > q; } return false; }
 function showRelease(){
   var d = showRelease.d; if (!d || !d.tag_name) return;
-  var day = d.published_at ? new Date(d.published_at).toLocaleDateString('vi-VN') : '';
+  var day = '';
+  try { day = d.published_at ? new Date(d.published_at).toLocaleDateString(LOCALE[LANG]) : ''; } catch(e){}
   var isNew = CUR_VER && newer(d.tag_name, CUR_VER);
   $('rel-new').style.display = isNew ? 'inline-block' : 'none';
-  $('rel-meta').textContent = 'Mới nhất: ' + d.tag_name + (day ? ' · ' + day : '') + (CUR_VER ? (isNew ? ' · đang dùng ' + CUR_VER : ' · bạn đang dùng bản mới nhất') : '');
+  $('rel-meta').textContent = t('rel_latest', {v: d.tag_name}) + (day ? ' · ' + day : '') +
+    (CUR_VER ? ' · ' + (isNew ? t('rel_using', {v: CUR_VER}) : t('rel_uptodate')) : '');
 }
 function refreshAuthor(force){
   refreshAvatar(force);
   ghCached('users/' + GH_USER, function(u){
     if (u.name) $('au-name').textContent = u.name + (u.name.toLowerCase() !== GH_USER ? ' (@' + GH_USER + ')' : '');
     if (u.bio) { $('au-bio').textContent = u.bio; $('au-bio').style.display = 'block'; }
-    $('au-meta').textContent = (u.public_repos != null ? u.public_repos + ' repo · ' : '') + (u.followers != null ? u.followers + ' người theo dõi · ' : '') + 'avatar tự đồng bộ';
+    $('au-meta').textContent = (u.public_repos != null ? t('au_repos', {n: u.public_repos}) + ' · ' : '') +
+      (u.followers != null ? t('au_followers', {n: u.followers}) + ' · ' : '') + t('au_sync');
   });
   ghCached('repos/' + GH_REPO, function(r){
-    $('src-meta').textContent = '★ ' + (r.stargazers_count || 0) + ' · ' + (r.forks_count || 0) + ' fork · ' + (r.license && r.license.spdx_id ? r.license.spdx_id : 'MIT');
+    $('src-meta').textContent = t('src_meta', {s: r.stargazers_count || 0, f: r.forks_count || 0,
+      l: r.license && r.license.spdx_id ? r.license.spdx_id : 'MIT'});
   });
   ghCached('repos/' + GH_REPO + '/releases/latest', function(d){ showRelease.d = d; showRelease(); });
 }
@@ -548,17 +777,38 @@ function openUrl(url){
   if (!/^https:\/\/[\w.\/-]+$/.test(url)) return;
   if (!IS_KSU) { window.open(url, '_blank'); return; }
   exec("am start -a android.intent.action.VIEW -d '" + url + "' >/dev/null 2>&1").then(function(r){
-    if (r.code !== 0) toast('Không mở được liên kết', 'err');
+    if (r.code !== 0) toast(t('link_fail'), 'err');
   });
 }
 Array.prototype.forEach.call(document.querySelectorAll('.lk[data-url]'), function(b){
   b.onclick = function(){ openUrl(b.getAttribute('data-url')); };
 });
+
+// ---- Áp dụng ngôn ngữ (không cần tải lại trang)
+function applyLang(l, announce){
+  if (LANGS.indexOf(l) < 0) l = 'vi';
+  LANG = l;
+  try { localStorage.setItem('tk_lang', l); } catch(e){}
+  document.documentElement.lang = LOCALE[l];
+  $('lang').value = l;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function(el){
+    el.textContent = t(el.getAttribute('data-i18n'));
+  });
+  $('log-note').style.display = t('log_note') ? 'block' : 'none';
+  featureTexts();
+  if (LAST) render(LAST);
+  if (LOG_EMPTY) $('log').textContent = t('log_empty');
+  if (announce) { refreshAuthor(false); toast(t('lang_set'), 'ok'); }
+  showRelease();
+}
+$('lang').onchange = function(){ applyLang(this.value, true); };
+
 document.addEventListener('visibilitychange', function(){ if (!document.hidden) { refresh(); refreshAuthor(false); } });
 setInterval(function(){ if (!document.hidden) refreshAvatar(false); }, 60000);
-refreshAuthor(true);
 
 buildFeatures();
+applyLang(LANG, false);
+refreshAuthor(true);
 if (!IS_KSU) $('preview').style.display = 'block';
 refresh().then(loadLog);
 setInterval(function(){ if (!document.hidden) refresh(); }, 4000);
