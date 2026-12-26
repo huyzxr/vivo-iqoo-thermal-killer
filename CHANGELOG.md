@@ -1,5 +1,22 @@
 # Lịch sử phiên bản (Changelog)
 
+## v2.9.13-unlock (versionCode 42) — 2026-12-26
+
+### Chuyển nhanh chế độ 🎮 Chơi game / 🔋 Tiết kiệm
+- WebUI có mục **Chế độ nhanh** phía trên danh sách tính năng: một lần bấm là đổi cả nhóm tính năng; chế độ đang dùng được tô sáng; bật/tắt lẻ từng tính năng thì hiện **Tuỳ chỉnh**.
+- **🎮 Chơi game:** bật tất cả (chặn PEM, khoá RSC FAS, giữ mức xung đã chỉnh).
+- **🔋 Tiết kiệm:** tắt *Chặn PEM*, *Khoá RSC FAS*, *Giữ mức xung* để vivo được hạ xung khi dùng nhẹ. **Vẫn giữ tắt** thermal-engine, cooling, khoá trạng thái nhiệt và trần xung kernel — không bật lại giới hạn nhiệt.
+- Dòng lệnh: `service.sh --profile game|save`; `--status` có thêm `profile=game|save|custom`.
+- Có đủ 4 ngôn ngữ (vi / en / zh / ru).
+
+### Sửa lỗi tắt "Chặn com.vivo.pem" không có tác dụng (root TempRoot)
+- **Vấn đề:** tiến trình nền chạy qua `ksud late-load` nằm trong **namespace mount riêng**. Khi tắt tính năng, lệnh `umount` chỉ gỡ bản sao trong namespace đó; init, zygote và system_server vẫn giữ bind-mount, nên PEM **vẫn bị chặn** dù nhật ký báo đã gỡ.
+- **Sửa:** mọi thao tác chặn/gỡ chặn PEM chạy trong namespace của init (`nsenter -t 1 -m`) và kiểm tra theo `/proc/1/mounts`; gỡ hết mọi lớp nếu bị mount chồng. `uninstall.sh` cũng gỡ theo cách này.
+
+### Sửa lỗi không khởi động lại được PEM
+- Trên OriginOS mới, app `com.vivo.pem` chạy dưới tên tiến trình **`com.pemPieProcess`**, nên lệnh `pidof com.vivo.pem` không tìm thấy gì: PEM **chưa từng được khởi động lại** sau khi chặn/gỡ chặn và giữ nguyên cấu hình đã nạp từ lúc khởi động.
+- Nay tìm theo cả hai tên rồi khởi động lại (tiến trình thường trực, Android tự mở lại ngay) để PEM nạp đúng cấu hình của chế độ hiện tại. `uninstall.sh` cũng khởi động lại PEM để trả cấu hình gốc.
+
 ## v2.9.12-unlock (versionCode 41) — 2026-12-26
 
 ### WebUI đa ngôn ngữ

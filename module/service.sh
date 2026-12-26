@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # ============================================================
-# Tắt điều khiển nhiệt độ & Mở khóa tùy chỉnh CPU/GPU v2.9.12-unlock
+# Tắt điều khiển nhiệt độ & Mở khóa tùy chỉnh CPU/GPU v2.9.13-unlock
 # - 100% thao tác RAM (/sys, /proc, bind-mount RAM, stop service) +
 #   skip_mount: KHÔNG đụng phân vùng, khởi động lại là về gốc.
 # - Tắt dịch vụ nhiệt & ép xung hệ thống (perf2-hal-1-0, poweropt,
@@ -8,6 +8,9 @@
 #   vendor.perfservice, vendor.vivoperfservice). Bỏ dừng lặp
 #   vendor.thermal-hal (lazy AIDL HAL) để tránh spawn-kill mỗi 4s.
 # - Tắt & khóa chỉ đọc /sys/rsc/fas/{enable,fla_enable,fla_min_cap_guarantee}.
+# - v2.9.13: nút chuyển nhanh chế độ Chơi game / Tiết kiệm (--profile);
+#   gỡ chặn PEM làm trong namespace mount của init (trước đây chỉ gỡ bản sao);
+#   khởi động lại PEM theo cả tên tiến trình com.pemPieProcess.
 # - v2.9.12: WebUI đa ngôn ngữ: Tiếng Việt, English, 中文, Русский.
 # - v2.9.11: chống chạy trùng tiến trình nền (SIGKILL + khóa sở hữu) khi root TempRoot / late-load.
 # - v2.9.10: WebUI thêm mục Nguồn & tác giả (avatar GitHub tự đồng bộ, báo bản mới).
@@ -39,7 +42,7 @@
 # ============================================================
 
 MODDIR=${0%/*}
-VER="v2.9.12-unlock"
+VER="v2.9.13-unlock"
 LOG="$MODDIR/thermal_killer.log"
 LOCK="$MODDIR/.daemon.lock"
 SAVED_CLOCKS="/data/adb/.vivo_thermal_killer_clocks"
@@ -61,6 +64,31 @@ UEPP_DIRS="/system/etc/uepp/plugins/com.ueppp.misc.cpu.UtilPlugin /system_ext/et
 
 # Tính năng bật/tắt được từ WebUI (1 = bật). Thứ tự = thứ tự ghi vào CONF.
 FEATURE_KEYS="stop_services clear_cooling thermal_lock clock_keep block_pem lock_fas unlock_kernel"
+# Chế độ chuyển nhanh (WebUI). Cả hai chế độ đều GIỮ tắt giới hạn nhiệt;
+# "save" chỉ trả lại cho vivo quyền hạ xung khi dùng nhẹ (PEM/FAS) và bỏ giữ xung.
+PROFILE_GAME="stop_services=1 clear_cooling=1 thermal_lock=1 clock_keep=1 block_pem=1 lock_fas=1 unlock_kernel=1"
+PROFILE_SAVE="stop_services=1 clear_cooling=1 thermal_lock=1 clock_keep=0 block_pem=0 lock_fas=0 unlock_kernel=1"
+
+# Tiến trình chạy qua ksud late-load có namespace mount RIÊNG: mount/umount ở đó
+# không tới được system_server/PEM (gỡ chặn PEM trước đây chỉ gỡ bản sao).
+# => Mọi bind-mount chặn PEM đều làm & kiểm tra trong namespace của init.
+NSENTER=""
+for nb in /system/bin/nsenter /system/xbin/nsenter; do
+  [ -x "$nb" ] && { NSENTER="$nb"; break; }
+done
+if [ -n "$NSENTER" ]; then GMOUNTS=/proc/1/mounts; else GMOUNTS=/proc/mounts; fi
+gmount() {
+  if [ -n "$NSENTER" ]; then "$NSENTER" -t 1 -m -- "$@"; else "$@"; fi
+}
+# App PEM (com.vivo.pem) chạy dưới tên tiến trình com.pemPieProcess trên
+# OriginOS mới (persistent, system tự mở lại). Khởi động lại để nạp lại UtilPlugin.
+reload_pem() {
+  pem_pids=$(pidof com.vivo.pem com.pemPieProcess 2>/dev/null)
+  for ppid in $pem_pids; do
+    kill "$ppid" 2>/dev/null
+  done
+  [ -n "$pem_pids" ]
+}
 F_STOP_SERVICES=1
 F_CLEAR_COOLING=1
 F_THERMAL_LOCK=1
@@ -576,10 +604,10 @@ EOF
     [ -d "$udir" ] || continue
     for xml in "$udir"/*.xml; do
       [ -f "$xml" ] || continue
-      if grep -Fq " $xml " /proc/mounts 2>/dev/null; then
+      if grep -Fq " $xml " "$GMOUNTS" 2>/dev/null; then
         continue
       fi
-      if mount -o bind "$noop" "$xml" 2>/dev/null || mount --bind "$noop" "$xml" 2>/dev/null; then
+      if gmount mount -o bind "$noop" "$xml" 2>/dev/null || gmount mount --bind "$noop" "$xml" 2>/dev/null; then
         mounted_any=1
       fi
     done
@@ -587,11 +615,7 @@ EOF
 
   if [ "$mounted_any" -eq 1 ]; then
     log "Đã chặn com.ueppp.misc.cpu.UtilPlugin (bind-mount RAM)"
-    pem_pids=$(pidof com.vivo.pem 2>/dev/null)
-    for ppid in $pem_pids; do
-      kill "$ppid" 2>/dev/null
-    done
-    [ -n "$pem_pids" ] && log "Đã tải lại com.vivo.pem để ngừng tự ghi đè xung CPU"
+    reload_pem && log "Đã khởi động lại PEM (PID $pem_pids) để ngừng tự ghi đè xung CPU"
   fi
 }
 
@@ -869,17 +893,19 @@ restore_uepp() {
     [ -d "$udir" ] || continue
     for xml in "$udir"/*.xml; do
       [ -e "$xml" ] || continue
-      if grep -Fq " $xml " /proc/mounts 2>/dev/null; then
-        umount "$xml" 2>/dev/null && unmounted=1
-      fi
+      # gỡ hết các lớp (có thể bị chồng nhiều lần)
+      while grep -Fq " $xml " "$GMOUNTS" 2>/dev/null; do
+        gmount umount "$xml" 2>/dev/null || break
+        unmounted=1
+      done
     done
   done
   if [ "$unmounted" -eq 1 ]; then
-    pem_pids=$(pidof com.vivo.pem 2>/dev/null)
-    for ppid in $pem_pids; do
-      kill "$ppid" 2>/dev/null
-    done
-    log "Đã gỡ chặn com.vivo.pem (bỏ bind-mount UtilPlugin)"
+    if reload_pem; then
+      log "Đã gỡ chặn com.vivo.pem (bỏ bind-mount UtilPlugin, khởi động lại PEM PID $pem_pids)"
+    else
+      log "Đã gỡ chặn com.vivo.pem (bỏ bind-mount UtilPlugin)"
+    fi
   fi
 }
 
@@ -1039,6 +1065,11 @@ case "$1" in
     if daemon_pid; then echo "daemon=$DPID"; else echo "daemon="; fi
     echo "version=$VER"
     for kv in $CONF_SIG; do echo "f_$kv"; done
+    case "$CONF_SIG" in
+      "$PROFILE_GAME") echo "profile=game" ;;
+      "$PROFILE_SAVE") echo "profile=save" ;;
+      *) echo "profile=custom" ;;
+    esac
     echo "snap=$SNAP"
     echo "saved=$saved"
     ov=$(dumpsys thermalservice 2>/dev/null | grep -E -m2 'IsStatusOverride|Thermal Status' | tr -d ' ' | tr '\n' ' ')
@@ -1058,7 +1089,7 @@ case "$1" in
       st=$(getprop "init.svc.$s"); [ -n "$st" ] && svc="$svc $s:$st"
     done
     echo "services=${svc# }"
-    echo "pem_block=$(grep -c 'UtilPlugin' /proc/mounts 2>/dev/null)"
+    echo "pem_block=$(grep -c 'UtilPlugin' "$GMOUNTS" 2>/dev/null)"
     rd /sys/rsc/fas/fla_enable; echo "fas=$RV $(stat -c '%a' /sys/rsc/fas/fla_enable 2>/dev/null)"
     exit 0
     ;;
@@ -1075,6 +1106,18 @@ case "$1" in
     done
     CONF_SIG=${new# }
     write_config
+    if signal_daemon; then echo "OK"; else echo "OK_NODAEMON"; fi
+    exit 0
+    ;;
+  --profile)
+    case "$2" in
+      game) CONF_SIG="$PROFILE_GAME"; pname="Chơi game" ;;
+      save) CONF_SIG="$PROFILE_SAVE"; pname="Tiết kiệm" ;;
+      *) echo "ERR chế độ không hợp lệ"; exit 1 ;;
+    esac
+    rm -f "$MODDIR/no_thermal_lock"
+    write_config
+    log "Chuyển chế độ: $pname (từ WebUI)"
     if signal_daemon; then echo "OK"; else echo "OK_NODAEMON"; fi
     exit 0
     ;;

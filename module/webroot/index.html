@@ -103,6 +103,21 @@ body{padding:calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bot
 .btn.red{color:var(--red)} .btn.full{grid-column:1/-1}
 .btn:disabled{opacity:.45}
 
+/* Chế độ */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{appearance:none;border:0;border-radius:var(--r-lg);padding:14px 12px;text-align:left;font-family:inherit;color:var(--t1);
+  background:var(--card);box-shadow:var(--shadow),inset 0 0 0 2px transparent;cursor:pointer;
+  transition:transform .15s var(--ease),box-shadow .2s var(--ease),background .2s var(--ease)}
+.mode:active{transform:scale(.97)}
+.mode .mi{display:block;font-style:normal;font-size:24px;line-height:1}
+.mode b{display:block;margin-top:8px;font-size:15.5px;font-weight:700}
+.mode span{display:block;margin-top:3px;font-size:12px;line-height:1.35;color:var(--t2)}
+.mode.on.game{background:var(--orange-s);box-shadow:inset 0 0 0 2px var(--orange)}
+.mode.on.save{background:var(--green-s);box-shadow:inset 0 0 0 2px var(--green)}
+.mode.on b::after{content:" ✓"}
+.mode.busy{animation:pulse .8s ease-in-out infinite alternate}
+.mode:disabled{opacity:.5}
+
 /* Log */
 .log{margin:0;padding:12px 14px;max-height:300px;overflow:auto;font:11.5px/1.5 ui-monospace,"SF Mono",Menlo,monospace;
   color:var(--t2);white-space:pre-wrap;word-break:break-word}
@@ -213,6 +228,13 @@ body{padding:calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bot
   </div>
   <div class="foot" data-i18n="clock_foot">Chỉnh xung trong 3C CPU Manager / Scene khi app đang mở — module tự lưu và giữ đúng mức đó.</div>
 
+  <div class="sec" data-i18n="sec_mode">Chế độ nhanh</div>
+  <div class="modes">
+    <button class="mode game" id="m-game" disabled><i class="mi">🎮</i><b data-i18n="m_game">Chơi game</b><span data-i18n="md_game">Xung tối đa, chặn PEM/FAS, giữ mức xung đã chỉnh.</span></button>
+    <button class="mode save" id="m-save" disabled><i class="mi">🔋</i><b data-i18n="m_save">Tiết kiệm</b><span data-i18n="md_save">Cho vivo hạ xung khi dùng nhẹ. Vẫn tắt giới hạn nhiệt.</span></button>
+  </div>
+  <div class="foot" id="mode-foot"></div>
+
   <div class="sec" data-i18n="sec_feat">Tính năng</div>
   <div class="card" id="features"></div>
   <div class="foot" data-i18n="feat_foot">Bật/tắt có hiệu lực ngay, không cần khởi động lại. Tắt tính năng nào thì module hoàn tác luôn phần đó.</div>
@@ -316,6 +338,7 @@ var I18N = {
     f_block_pem: 'Chặn vivo PEM', fd_block_pem: 'Bind-mount RAM UtilPlugin để com.vivo.pem không ghi đè xung CPU.',
     f_lock_fas: 'Khóa vivo RSC FAS', fd_lock_fas: 'Tắt & khóa FAS/FLA để GameWatch không tự hạ trần CPU.',
     f_unlock_kernel: 'Gỡ trần xung kernel', fd_unlock_kernel: 'msm_performance, WALT sched_fmax_cap, sched_boost.',
+    sec_mode: 'Chế độ nhanh', m_game: 'Chơi game', m_save: 'Tiết kiệm', md_game: 'Xung tối đa, chặn PEM/FAS, giữ mức xung đã chỉnh.', md_save: 'Cho vivo hạ xung khi dùng nhẹ. Vẫn tắt giới hạn nhiệt.', mf_game: 'Đang ở chế độ Chơi game — hiệu năng cao nhất, tốn pin hơn.', mf_save: 'Đang ở chế độ Tiết kiệm — PEM/FAS của vivo được hạ xung khi máy rảnh; thermal-engine, giới hạn nhiệt và trần xung kernel vẫn tắt.', mf_custom: 'Tuỳ chỉnh — bạn đã bật/tắt lẻ từng tính năng bên dưới. Bấm một chế độ để áp dụng cả nhóm.', toast_mode: 'Đã chuyển sang: {n}',
     toast_on: 'Đã bật: {n}', toast_off: 'Đã tắt: {n}',
     toast_nodaemon: 'Tiến trình nền chưa chạy — bấm "Khởi động lại nền" để áp dụng',
     toast_setfail: 'Không đổi được: {e}', err: 'lỗi',
@@ -361,6 +384,7 @@ var I18N = {
     f_block_pem: 'Block vivo PEM', fd_block_pem: 'RAM bind-mount of UtilPlugin so com.vivo.pem can\'t override CPU clocks.',
     f_lock_fas: 'Lock vivo RSC FAS', fd_lock_fas: 'Disables & locks FAS/FLA so GameWatch can\'t lower the CPU cap.',
     f_unlock_kernel: 'Remove kernel clock caps', fd_unlock_kernel: 'msm_performance, WALT sched_fmax_cap, sched_boost.',
+    sec_mode: 'Quick mode', m_game: 'Gaming', m_save: 'Power saving', md_game: 'Max clocks, block PEM/FAS, keep your saved clocks.', md_save: 'Let vivo lower clocks on light use. Thermal limits stay off.', mf_game: 'Gaming mode — highest performance, uses more battery.', mf_save: 'Power saving mode — vivo PEM/FAS may lower clocks when idle; thermal-engine, thermal limits and kernel clock caps stay off.', mf_custom: 'Custom — you toggled individual features below. Tap a mode to apply the whole set.', toast_mode: 'Switched to: {n}',
     toast_on: 'Enabled: {n}', toast_off: 'Disabled: {n}',
     toast_nodaemon: 'Daemon is not running — tap "Restart daemon" to apply',
     toast_setfail: 'Could not change: {e}', err: 'error',
@@ -406,6 +430,7 @@ var I18N = {
     f_block_pem: '屏蔽 vivo PEM', fd_block_pem: '以内存 bind-mount 替换 UtilPlugin，使 com.vivo.pem 无法覆盖 CPU 频率。',
     f_lock_fas: '锁定 vivo RSC FAS', fd_lock_fas: '关闭并锁定 FAS/FLA，使 GameWatch 无法降低 CPU 上限。',
     f_unlock_kernel: '解除内核频率上限', fd_unlock_kernel: 'msm_performance、WALT sched_fmax_cap、sched_boost。',
+    sec_mode: '快速模式', m_game: '游戏', m_save: '省电', md_game: '最高频率，屏蔽 PEM/FAS，保持已保存的频率。', md_save: '轻度使用时允许 vivo 降频。温控限制保持关闭。', mf_game: '当前为游戏模式 — 性能最高，耗电更多。', mf_save: '当前为省电模式 — vivo PEM/FAS 可在空闲时降频；thermal-engine、温控限制和内核频率上限仍保持关闭。', mf_custom: '自定义 — 你已单独开关了下方的功能。点击一个模式即可整体应用。', toast_mode: '已切换到：{n}',
     toast_on: '已开启：{n}', toast_off: '已关闭：{n}',
     toast_nodaemon: '后台进程未运行 — 请点击“重启后台进程”以生效',
     toast_setfail: '无法更改：{e}', err: '错误',
@@ -451,6 +476,7 @@ var I18N = {
     f_block_pem: 'Блокировать vivo PEM', fd_block_pem: 'Bind-mount UtilPlugin в RAM, чтобы com.vivo.pem не перезаписывал частоты CPU.',
     f_lock_fas: 'Заблокировать vivo RSC FAS', fd_lock_fas: 'Отключает и блокирует FAS/FLA, чтобы GameWatch не снижал предел CPU.',
     f_unlock_kernel: 'Снять ограничения частот ядра', fd_unlock_kernel: 'msm_performance, WALT sched_fmax_cap, sched_boost.',
+    sec_mode: 'Быстрый режим', m_game: 'Игры', m_save: 'Экономия', md_game: 'Макс. частоты, блок PEM/FAS, сохранённые частоты.', md_save: 'vivo снижает частоты при лёгкой нагрузке. Термолимиты выключены.', mf_game: 'Режим «Игры» — максимальная производительность, выше расход батареи.', mf_save: 'Режим «Экономия» — vivo PEM/FAS могут снижать частоты в простое; thermal-engine, термолимиты и ограничения частот ядра остаются выключены.', mf_custom: 'Свой — вы переключали функции по отдельности. Нажмите режим, чтобы применить весь набор.', toast_mode: 'Режим: {n}',
     toast_on: 'Включено: {n}', toast_off: 'Выключено: {n}',
     toast_nodaemon: 'Служба не запущена — нажмите «Перезапустить службу»',
     toast_setfail: 'Не удалось изменить: {e}', err: 'ошибка',
@@ -594,6 +620,38 @@ function setFeature(key, on, inp){
   });
 }
 
+// ---- Chế độ nhanh
+var MODES = ['game', 'save'], modeBusy = false;
+function modeUI(p){
+  MODES.forEach(function(m){
+    var b = $('m-' + m);
+    b.classList.toggle('on', p === m);
+    if (!modeBusy) b.disabled = false;
+  });
+  $('mode-foot').textContent = p ? t(p === 'game' || p === 'save' ? 'mf_' + p : 'mf_custom') : '';
+}
+function setMode(m){
+  if (modeBusy || (LAST && LAST.profile === m)) return;
+  modeBusy = true;
+  MODES.forEach(function(x){ $('m-' + x).disabled = true; });
+  $('m-' + m).classList.add('busy');
+  exec(SVC + ' --profile ' + m, 8000).then(function(r){
+    modeBusy = false; $('m-' + m).classList.remove('busy');
+    MODES.forEach(function(x){ $('m-' + x).disabled = false; });
+    var out = r.stdout.trim();
+    if (out.indexOf('OK') === 0) {
+      if (LAST) LAST.profile = m;
+      modeUI(m);
+      toast(t('toast_mode', {n: t('m_' + m)}), 'ok');
+      if (out === 'OK_NODAEMON') setTimeout(function(){ toast(t('toast_nodaemon'), 'err'); }, 2400);
+    } else {
+      toast(t('toast_setfail', {e: out || r.stderr || t('err')}), 'err');
+    }
+    setTimeout(function(){ refresh(); loadLog(); }, 1500);
+  });
+}
+MODES.forEach(function(m){ $('m-' + m).onclick = function(){ setMode(m); }; });
+
 // ---- Trạng thái
 function parseKV(text){
   var o = {};
@@ -669,6 +727,7 @@ function render(s){
     inp.disabled = false;
     inp.checked = s['f_' + f[0]] !== '0';
   });
+  modeUI(s.profile || 'custom');
 }
 
 var refreshing = false, failCount = 0, loadedOnce = false;

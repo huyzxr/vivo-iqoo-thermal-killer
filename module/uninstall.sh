@@ -14,8 +14,16 @@ for udir in /system/etc/uepp/plugins/com.ueppp.misc.cpu.UtilPlugin /system_ext/e
   [ -d "$udir" ] || continue
   for xml in "$udir"/*.xml; do
     [ -e "$xml" ] || continue
+    # gỡ trong namespace của init (bind-mount chặn PEM nằm ở đó) và namespace hiện tại
+    if [ -x /system/bin/nsenter ]; then
+      n=0; while grep -Fq " $xml " /proc/1/mounts 2>/dev/null && [ $n -lt 5 ]; do
+        /system/bin/nsenter -t 1 -m -- umount "$xml" 2>/dev/null; n=$((n+1))
+      done
+    fi
     umount "$xml" 2>/dev/null
   done
 done
+# PEM nạp lại cấu hình gốc (tên tiến trình: com.vivo.pem / com.pemPieProcess)
+for pid in $(pidof com.vivo.pem com.pemPieProcess 2>/dev/null); do kill "$pid" 2>/dev/null; done
 cmd thermalservice reset >/dev/null 2>&1
 rm -f /dev/.vivo_tk_uepp_noop.xml /dev/.vivo_tk_stopped_svcs /dev/.vivo_tk_fas_orig /data/adb/.vivo_thermal_killer_clocks /data/adb/.vivo_thermal_killer.conf 2>/dev/null
