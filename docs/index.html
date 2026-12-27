@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>vivo/iQOO Thermal Killer v2.9.15-unlock — CPU/GPU Clock Unlocker · @huyzxr</title>
+  <title>vivo/iQOO Thermal Killer v2.9.16-unlock — CPU/GPU Clock Unlocker · @huyzxr</title>
   <meta name="description" content="100% RAM runtime KernelSU / Magisk / APatch module that disables CPU/GPU thermal throttling and unlocks full clock tuning for vivo/iQOO (Snapdragon · OriginOS / FuntouchOS)." />
   <style>
     :root {
@@ -616,7 +616,7 @@
         </label>
         <button class="pill-btn" id="themeBtn" type="button" aria-label="Toggle theme">🌓 Auto</button>
         <a class="pill-btn nav-hide-sm" id="navGhLink" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer" target="_blank" rel="noopener">GitHub</a>
-        <a class="pill-btn primary" id="navDlBtn" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.15-unlock/vivo_iqoo_thermal_killer_v2.9.15-unlock.zip">⬇️ Get v2.9.15</a>
+        <a class="pill-btn primary" id="navDlBtn" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.16-unlock/vivo_iqoo_thermal_killer_v2.9.16-unlock.zip">⬇️ Get v2.9.16</a>
       </div>
     </div>
   </header>
@@ -630,14 +630,14 @@
         <button class="lang-chip" type="button" data-lang="ru">🇷🇺 Русский</button>
       </div>
       <div class="badge-row">
-        <span class="badge blue">v2.9.15-unlock · versionCode 44</span>
+        <span class="badge blue">v2.9.16-unlock · versionCode 45</span>
         <span class="badge green">100% RAM Runtime · skip_mount</span>
         <span class="badge purple">KernelSU · APatch · Magisk</span>
       </div>
       <h1 id="heroTitle"></h1>
       <p class="hero-sub" id="heroSub"></p>
       <div class="cta-row">
-        <a class="cta cta-primary" id="ctaDownload" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.15-unlock/vivo_iqoo_thermal_killer_v2.9.15-unlock.zip"></a>
+        <a class="cta cta-primary" id="ctaDownload" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.16-unlock/vivo_iqoo_thermal_killer_v2.9.16-unlock.zip"></a>
         <a class="cta cta-secondary" id="ctaChangelog" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer/blob/main/CHANGELOG.md" target="_blank" rel="noopener"></a>
         <a class="cta cta-secondary" id="ctaRepo" href="https://github.com/huyzxr/vivo-iqoo-thermal-killer" target="_blank" rel="noopener"></a>
       </div>
@@ -701,15 +701,15 @@
 
       var I18N = {
         vi: {
-          pageTitle: 'vivo/iQOO Thermal Killer v2.9.15-unlock — Mở khóa xung CPU/GPU · @huyzxr',
+          pageTitle: 'vivo/iQOO Thermal Killer v2.9.16-unlock — Mở khóa xung CPU/GPU · @huyzxr',
           pageDesc: 'Module KernelSU / Magisk / APatch tắt điều khiển nhiệt độ CPU/GPU và mở khóa tùy chỉnh xung nhịp 100% RAM runtime cho vivo/iQOO (Snapdragon · OriginOS).',
           themeAuto: '🌓 Tự động',
           themeDark: '🌙 Tối',
           themeLight: '☀️ Sáng',
-          navDownload: '⬇️ Tải v2.9.15',
+          navDownload: '⬇️ Tải v2.9.16',
           heroTitle: 'Tắt kiểm soát nhiệt độ &amp; <span class="grad-text">Mở khóa xung CPU/GPU</span>',
           heroSub: 'Dành riêng cho thiết bị <strong>vivo / iQOO (OriginOS · FuntouchOS · Snapdragon)</strong>. Gỡ trọn vẹn các lớp bóp xung hệ thống (<code>thermal-engine</code>, <code>PEM</code>, <code>RSC FAS</code>, <code>msm_performance</code>, <code>WALT fmax_cap</code>) để <strong>OriginManager / 3C CPU Manager / Scene / FKM</strong> chỉnh xung tự do 100%, không bị giật ngược.',
-          ctaDownload: '⬇️ Tải Flashable ZIP (v2.9.15-unlock)',
+          ctaDownload: '⬇️ Tải Flashable ZIP (v2.9.16-unlock)',
           ctaChangelog: '📜 Xem Changelog chi tiết',
           ctaRepo: '⌘ Xem README trên GitHub',
           stats: [
@@ -718,10 +718,15 @@
             { k: 'Phân vùng hệ thống', v: '0 sửa đổi', d: '100% RAM · sạch Play Integrity' },
             { k: 'Bảo vệ sạc & pin', v: 'Giữ nguyên', d: 'Không chạm chg / battery / BCL' }
           ],
-          featHeading: '✨ Những cải tiến quan trọng trên v2.9.15 → v2.9.6',
+          featHeading: '✨ Những cải tiến quan trọng trên v2.9.16 → v2.9.6',
           cards: [
             {
-              tag: 'Mới v2.9.15 · Tức thì', cls: 'tag-new',
+              tag: 'Mới v2.9.16 · Tăng tốc', cls: 'tag-new',
+              h: 'Công tắc riêng cho dịch vụ tăng tốc của vivo',
+              p: 'Giữ <code>vivo-vperf-hal-1-0</code> chạy để nâng xung trong chốc lát khi mở app, cuộn, trong khi các dịch vụ nhiệt vẫn bị dừng. Mặc định tắt; trần xung vẫn được giữ, xung lúc nghỉ cao hơn một chút.'
+            },
+            {
+              tag: 'v2.9.15 · Tức thì', cls: 'tag-fix',
               h: 'Khóa bus & áp xung ngay khi bật màn hình',
               p: 'Khi tắt màn hình, tiến trình nền vẫn ngủ tối đa 45 giây nhưng đọc sysfs kiểm tra màn hình mỗi 2 giây (0 fork). Ngay khi bạn bật màn hình, bus bộ nhớ và mức xung được khóa lại tức thì thay vì phải chờ tới 45 giây.'
             },
@@ -793,7 +798,7 @@
           ],
           installHeading: '🚀 Hướng dẫn cài đặt',
           steps: [
-            'Tải file <strong>vivo_iqoo_thermal_killer_v2.9.15-unlock.zip</strong> từ nút tải ở trên.',
+            'Tải file <strong>vivo_iqoo_thermal_killer_v2.9.16-unlock.zip</strong> từ nút tải ở trên.',
             'Mở <strong>KernelSU / KernelSU Next / APatch / Magisk</strong> → <strong>Mô-đun</strong> → <strong>Cài đặt từ bộ nhớ</strong> và chọn file ZIP.',
             'Khởi động lại máy để kích hoạt. Kiểm tra nhật ký hoạt động bằng lệnh:'
           ],
@@ -801,24 +806,24 @@
           copied: '✓ Đã chép',
           warnTitle: '⚠️ Lưu ý an toàn khi tắt kiểm soát nhiệt độ',
           warnBody: 'Module gỡ giới hạn nhiệt phần mềm CPU/GPU để đạt hiệu năng tối đa (vẫn giữ nguyên bảo vệ pin/sạc/BCL). Khuyến nghị chỉ mở trần <code>scaling_max_freq</code> và giữ <code>scaling_min_freq</code> ở mặc định (<code>364 / 480 MHz</code>, GPU min <code>255 MHz</code>). Tránh khóa cứng <code>min = max</code> liên tục khi không có tản nhiệt ngoài (sò lạnh).',
-          authorName: '@huyzxr · Tối ưu v2.9.15-unlock',
+          authorName: '@huyzxr · Tối ưu v2.9.16-unlock',
           authorMeta: 'Dựa trên nền tảng 酷安: 怎又心存妄想 &amp; OriginHooks · Giấy phép MIT',
           authorGhBtn: 'Trang GitHub @huyzxr',
           authorRelBtn: 'Tất cả bản phát hành',
-          footerText: 'vivo/iQOO Thermal Killer & Clock Unlocker · v2.9.15-unlock · MIT License',
+          footerText: 'vivo/iQOO Thermal Killer & Clock Unlocker · v2.9.16-unlock · MIT License',
           langToast: 'Ngôn ngữ: Tiếng Việt'
         },
 
         en: {
-          pageTitle: 'vivo/iQOO Thermal Killer v2.9.15-unlock — CPU/GPU Clock Unlocker · @huyzxr',
+          pageTitle: 'vivo/iQOO Thermal Killer v2.9.16-unlock — CPU/GPU Clock Unlocker · @huyzxr',
           pageDesc: '100% RAM runtime KernelSU / Magisk / APatch module that disables CPU/GPU thermal throttling and unlocks full clock tuning for vivo/iQOO (Snapdragon · OriginOS / FuntouchOS).',
           themeAuto: '🌓 Auto',
           themeDark: '🌙 Dark',
           themeLight: '☀️ Light',
-          navDownload: '⬇️ Get v2.9.15',
+          navDownload: '⬇️ Get v2.9.16',
           heroTitle: 'Disable Thermal Throttling &amp; <span class="grad-text">Unlock CPU/GPU Clocks</span>',
           heroSub: 'Built for <strong>vivo / iQOO (OriginOS · FuntouchOS · Snapdragon)</strong>. Cleanly removes system throttling layers (<code>thermal-engine</code>, <code>PEM</code>, <code>RSC FAS</code>, <code>msm_performance</code>, <code>WALT fmax_cap</code>) so <strong>OriginManager / 3C CPU Manager / Scene / FKM</strong> can tune clocks freely without snap-backs.',
-          ctaDownload: '⬇️ Download Flashable ZIP (v2.9.15-unlock)',
+          ctaDownload: '⬇️ Download Flashable ZIP (v2.9.16-unlock)',
           ctaChangelog: '📜 Full Changelog',
           ctaRepo: '⌘ Read README on GitHub',
           stats: [
@@ -827,10 +832,15 @@
             { k: 'System Partitions', v: '0 Modified', d: '100% RAM · clean Play Integrity' },
             { k: 'Battery & Charging', v: 'Protected', d: 'Never touches chg / battery / BCL' }
           ],
-          featHeading: '✨ Key Improvements from v2.9.15 → v2.9.6',
+          featHeading: '✨ Key Improvements from v2.9.16 → v2.9.6',
           cards: [
             {
-              tag: 'New v2.9.15 · Instant', cls: 'tag-new',
+              tag: 'New v2.9.16 · Boost', cls: 'tag-new',
+              h: 'Separate Switch for vivo&#39;s Boost Service',
+              p: 'Keeps <code>vivo-vperf-hal-1-0</code> running so clocks rise briefly when apps open or scroll, while thermal services stay stopped. Off by default; clock ceilings are still enforced, idle clocks are somewhat higher.'
+            },
+            {
+              tag: 'v2.9.15 · Instant', cls: 'tag-fix',
               h: 'Instant Bus Lock &amp; Clock Re-apply on Screen-On',
               p: 'While the screen is off, the daemon still sleeps up to 45s but polls screen state via sysfs every 2s (0 forks). The instant you wake the screen, the memory bus and clocks lock back immediately instead of waiting up to 45 seconds.'
             },
@@ -902,7 +912,7 @@
           ],
           installHeading: '🚀 Installation Guide',
           steps: [
-            'Download <strong>vivo_iqoo_thermal_killer_v2.9.15-unlock.zip</strong> using the download button above.',
+            'Download <strong>vivo_iqoo_thermal_killer_v2.9.16-unlock.zip</strong> using the download button above.',
             'Open <strong>KernelSU / KernelSU Next / APatch / Magisk</strong> → <strong>Modules</strong> → <strong>Install from storage</strong> and select the ZIP.',
             'Reboot your device to activate. Check the live activity log with:'
           ],
@@ -910,24 +920,24 @@
           copied: '✓ Copied',
           warnTitle: '⚠️ Thermal Safety Notice',
           warnBody: 'This module disables software CPU/GPU thermal throttling for maximum sustained performance (battery/charging/BCL protections remain intact). It is recommended to raise only <code>scaling_max_freq</code> and keep <code>scaling_min_freq</code> at stock defaults (<code>364 / 480 MHz</code>, GPU min <code>255 MHz</code>). Avoid locking <code>min = max</code> continuously without an external cooler.',
-          authorName: '@huyzxr · v2.9.15-unlock Maintainer',
+          authorName: '@huyzxr · v2.9.16-unlock Maintainer',
           authorMeta: 'Based on 酷安: 怎又心存妄想 &amp; OriginHooks · MIT License',
           authorGhBtn: 'GitHub @huyzxr',
           authorRelBtn: 'All Releases',
-          footerText: 'vivo/iQOO Thermal Killer & Clock Unlocker · v2.9.15-unlock · MIT License',
+          footerText: 'vivo/iQOO Thermal Killer & Clock Unlocker · v2.9.16-unlock · MIT License',
           langToast: 'Language: English'
         },
 
         zh: {
-          pageTitle: 'vivo/iQOO Thermal Killer v2.9.15-unlock — 关闭温控与解锁 CPU/GPU 频率 · @huyzxr',
+          pageTitle: 'vivo/iQOO Thermal Killer v2.9.16-unlock — 关闭温控与解锁 CPU/GPU 频率 · @huyzxr',
           pageDesc: '适用于 vivo/iQOO (Snapdragon · OriginOS / FuntouchOS) 的 100% 纯内存运行 KernelSU / Magisk / APatch 模块，解除 CPU/GPU 温控降频并自由调节频率。',
           themeAuto: '🌓 自动',
           themeDark: '🌙 深色',
           themeLight: '☀️ 浅色',
-          navDownload: '⬇️ 下载 v2.9.15',
+          navDownload: '⬇️ 下载 v2.9.16',
           heroTitle: '解除系统温控限制 &amp; <span class="grad-text">解锁 CPU/GPU 频率</span>',
           heroSub: '专为 <strong>vivo / iQOO（OriginOS · FuntouchOS · 骁龙平台）</strong>打造。彻底移除系统限频层（<code>thermal-engine</code>、<code>PEM</code>、<code>RSC FAS</code>、<code>msm_performance</code>、<code>WALT fmax_cap</code>），让 <strong>OriginManager / 3C CPU Manager / Scene / FKM</strong> 100% 自由调频、不再回弹。',
-          ctaDownload: '⬇️ 下载卡刷包 ZIP (v2.9.15-unlock)',
+          ctaDownload: '⬇️ 下载卡刷包 ZIP (v2.9.16-unlock)',
           ctaChangelog: '📜 查看完整更新日志',
           ctaRepo: '⌘ 查看 GitHub 中文说明',
           stats: [
@@ -936,10 +946,15 @@
             { k: '系统分区修改', v: '0 修改', d: '100% 内存运行 · 不破坏完整性' },
             { k: '充电与电池保护', v: '完整保留', d: '绝不触碰 chg / battery / BCL' }
           ],
-          featHeading: '✨ v2.9.15 → v2.9.6 核心改进一览',
+          featHeading: '✨ v2.9.16 → v2.9.6 核心改进一览',
           cards: [
             {
-              tag: '新增 v2.9.15 · 即时响应', cls: 'tag-new',
+              tag: '新增 v2.9.16 · 加速', cls: 'tag-new',
+              h: 'vivo 加速服务独立开关',
+              p: '保留 <code>vivo-vperf-hal-1-0</code> 运行，在打开应用、滑动时短暂提升频率，温控服务仍保持停止。默认关闭；频率上限仍被保持，空闲频率略高。'
+            },
+            {
+              tag: 'v2.9.15 · 即时响应', cls: 'tag-fix',
               h: '亮屏瞬间立即锁定总线并恢复频率',
               p: '息屏期间后台仍最长休眠 45 秒，但每 2 秒通过 sysfs 零 fork 检测屏幕状态。一旦亮屏，立即重新锁定内存总线并应用设定频率，无需再等待长达 45 秒。'
             },
@@ -1011,7 +1026,7 @@
           ],
           installHeading: '🚀 安装教程',
           steps: [
-            '点击上方按钮下载 <strong>vivo_iqoo_thermal_killer_v2.9.15-unlock.zip</strong>。',
+            '点击上方按钮下载 <strong>vivo_iqoo_thermal_killer_v2.9.16-unlock.zip</strong>。',
             '打开 <strong>KernelSU / KernelSU Next / APatch / Magisk</strong> → <strong>模块</strong> → <strong>从本地安装</strong>，选择下载的 ZIP 包。',
             '重启设备生效。可通过以下命令查看运行日志：'
           ],
@@ -1019,24 +1034,24 @@
           copied: '✓ 已复制',
           warnTitle: '⚠️ 温控安全提示',
           warnBody: '本模块会关闭 CPU/GPU 软件层温控降频以释放极限性能（电池 / 充电 / BCL 保护保持原样）。建议仅放开 <code>scaling_max_freq</code> 上限，将 <code>scaling_min_freq</code> 保留为默认低频（<code>364 / 480 MHz</code>，GPU 最低 <code>255 MHz</code>）。无外置散热背夹时，切勿长期锁死 <code>min = max</code>。',
-          authorName: '@huyzxr · v2.9.15-unlock 维护与优化',
+          authorName: '@huyzxr · v2.9.16-unlock 维护与优化',
           authorMeta: '基于 酷安: 怎又心存妄想 &amp; OriginHooks · MIT 开源协议',
           authorGhBtn: 'GitHub @huyzxr',
           authorRelBtn: '所有发行版',
-          footerText: 'vivo/iQOO Thermal Killer & Clock Unlocker · v2.9.15-unlock · MIT License',
+          footerText: 'vivo/iQOO Thermal Killer & Clock Unlocker · v2.9.16-unlock · MIT License',
           langToast: '语言：简体中文'
         },
 
         ru: {
-          pageTitle: 'vivo/iQOO Thermal Killer v2.9.15-unlock — Отключение троттлинга и разблокировка частот CPU/GPU · @huyzxr',
+          pageTitle: 'vivo/iQOO Thermal Killer v2.9.16-unlock — Отключение троттлинга и разблокировка частот CPU/GPU · @huyzxr',
           pageDesc: 'Модуль KernelSU / Magisk / APatch (100% RAM runtime) для отключения теплового троттлинга CPU/GPU и свободной настройки частот на vivo/iQOO (Snapdragon · OriginOS / FuntouchOS).',
           themeAuto: '🌓 Авто',
           themeDark: '🌙 Тёмная',
           themeLight: '☀️ Светлая',
-          navDownload: '⬇️ Скачать v2.9.15',
+          navDownload: '⬇️ Скачать v2.9.16',
           heroTitle: 'Отключение термоконтроля и <span class="grad-text">разблокировка частот CPU/GPU</span>',
           heroSub: 'Создан специально для <strong>vivo / iQOO (OriginOS · FuntouchOS · Snapdragon)</strong>. Полностью снимает системные ограничители (<code>thermal-engine</code>, <code>PEM</code>, <code>RSC FAS</code>, <code>msm_performance</code>, <code>WALT fmax_cap</code>), позволяя <strong>OriginManager / 3C CPU Manager / Scene / FKM</strong> свободно управлять частотами без откатов.',
-          ctaDownload: '⬇️ Скачать ZIP-модуль (v2.9.15-unlock)',
+          ctaDownload: '⬇️ Скачать ZIP-модуль (v2.9.16-unlock)',
           ctaChangelog: '📜 Полный список изменений',
           ctaRepo: '⌘ Открыть README на GitHub',
           stats: [
@@ -1045,10 +1060,15 @@
             { k: 'Системные разделы', v: '0 правок', d: '100% RAM · чистый Play Integrity' },
             { k: 'Защита зарядки и АКБ', v: 'Сохранена', d: 'Не трогает chg / battery / BCL' }
           ],
-          featHeading: '✨ Ключевые улучшения с v2.9.15 → v2.9.6',
+          featHeading: '✨ Ключевые улучшения с v2.9.16 → v2.9.6',
           cards: [
             {
-              tag: 'Новое в v2.9.15 · Мгновенно', cls: 'tag-new',
+              tag: 'Новое в v2.9.16 · Ускорение', cls: 'tag-new',
+              h: 'Отдельный переключатель службы ускорения vivo',
+              p: 'Оставляет <code>vivo-vperf-hal-1-0</code> работать: частоты кратко растут при открытии приложений и прокрутке, а термосервисы остановлены. По умолчанию выключен; верхние пределы удерживаются, частоты в простое немного выше.'
+            },
+            {
+              tag: 'v2.9.15 · Мгновенно', cls: 'tag-fix',
               h: 'Мгновенная блокировка шины и возврат частот при включении экрана',
               p: 'При выключенном экране служба по-прежнему спит до 45 с, но каждые 2 с проверяет экран через sysfs (0 fork). Как только экран включается, шина памяти и частоты фиксируются моментально, без ожидания до 45 секунд.'
             },
@@ -1120,7 +1140,7 @@
           ],
           installHeading: '🚀 Установка',
           steps: [
-            'Скачайте файл <strong>vivo_iqoo_thermal_killer_v2.9.15-unlock.zip</strong> по кнопке выше.',
+            'Скачайте файл <strong>vivo_iqoo_thermal_killer_v2.9.16-unlock.zip</strong> по кнопке выше.',
             'Откройте <strong>KernelSU / KernelSU Next / APatch / Magisk</strong> → <strong>Модули</strong> → <strong>Установить из хранилища</strong> и выберите ZIP-архив.',
             'Перезагрузите устройство. Проверить журнал работы можно командой:'
           ],
@@ -1128,11 +1148,11 @@
           copied: '✓ Скопировано',
           warnTitle: '⚠️ Предупреждение о перегреве',
           warnBody: 'Модуль отключает программный троттлинг CPU/GPU ради максимальной производительности (защита батареи, зарядки и BCL остаётся активной). Рекомендуется поднимать только верхний предел <code>scaling_max_freq</code>, оставляя <code>scaling_min_freq</code> на заводских значениях (<code>364 / 480 МГц</code>, GPU min <code>255 МГц</code>). Не фиксируйте <code>min = max</code> надолго без внешнего кулера.',
-          authorName: '@huyzxr · Оптимизация v2.9.15-unlock',
+          authorName: '@huyzxr · Оптимизация v2.9.16-unlock',
           authorMeta: 'На основе 酷安: 怎又心存妄想 и OriginHooks · Лицензия MIT',
           authorGhBtn: 'GitHub @huyzxr',
           authorRelBtn: 'Все релизы',
-          footerText: 'vivo/iQOO Thermal Killer & Clock Unlocker · v2.9.15-unlock · MIT License',
+          footerText: 'vivo/iQOO Thermal Killer & Clock Unlocker · v2.9.16-unlock · MIT License',
           langToast: 'Язык: русский'
         }
       };

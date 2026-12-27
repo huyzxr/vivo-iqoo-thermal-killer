@@ -1,5 +1,14 @@
 # Lịch sử phiên bản (Changelog)
 
+## v2.9.16-unlock (versionCode 45) — 2026-12-27
+
+### Công tắc riêng cho dịch vụ tăng tốc của vivo
+- **Trước đây:** công tắc *Dừng dịch vụ nhiệt hệ thống* dừng luôn `vivo-vperf-hal-1-0`, dịch vụ nâng xung trong chốc lát khi mở app và cuộn.
+- **Mới:** công tắc **Giữ dịch vụ tăng tốc của vivo** (`boost_service`, mặc định **tắt**, tức là như bản cũ). Bật lên thì dịch vụ này được chạy, còn các dịch vụ nhiệt vẫn bị dừng. Chỉ có tác dụng khi công tắc đầu tiên đang bật.
+- Đo trên V2352A (~20 giây, chỉ chạy riêng dịch vụ này): trần xung giữ ở mức cao nhất trong 169/170 mẫu, cooling bằng 0. Chưa đo mức độ mượt.
+- Khi công tắc bật, module không kéo xuống **sàn xung** cao hơn mức đã lưu và không lưu sàn đó thành mức của người dùng; trần xung vẫn được giữ như cũ. Vì vậy, muốn đổi sàn min trong 3C / Scene thì tắt công tắc này trước.
+- Đổi chế độ 🎮 / 🔋 không làm thay đổi công tắc này.
+
 ## v2.9.15-unlock (versionCode 44) — 2026-12-26
 
 ### Sửa lỗi bus bộ nhớ chưa khóa lại sau khi bật màn hình

@@ -13,7 +13,7 @@
 [![License](https://img.shields.io/badge/License-MIT-636366?style=for-the-badge)](LICENSE)
 
 **[🌐 Project Page (GitHub Pages)](https://huyzxr.github.io/vivo-iqoo-thermal-killer/)** ·
-**[⬇️ Download Module (.zip) v2.9.15-unlock](https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.15-unlock/vivo_iqoo_thermal_killer_v2.9.15-unlock.zip)** ·
+**[⬇️ Download Module (.zip) v2.9.16-unlock](https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.16-unlock/vivo_iqoo_thermal_killer_v2.9.16-unlock.zip)** ·
 **[📜 Changelog](CHANGELOG.md)**
 
 </div>
@@ -22,7 +22,7 @@
 
 ## Overview
 
-**vivo/iQOO Thermal Killer (`v2.9.15-unlock`)** is a **KernelSU / KernelSU Next / APatch / Magisk** module that removes CPU/GPU thermal throttling and stops OriginOS/FuntouchOS (`thermal-engine`, `PEM`, `GameWatch RSC FAS`, `msm_performance`, `WALT fmax_cap`) from capping or overwriting your clocks, allowing **OriginManager**, **3C CPU Manager**, **Scene**, and **FKM** to tune frequencies freely and reliably.
+**vivo/iQOO Thermal Killer (`v2.9.16-unlock`)** is a **KernelSU / KernelSU Next / APatch / Magisk** module that removes CPU/GPU thermal throttling and stops OriginOS/FuntouchOS (`thermal-engine`, `PEM`, `GameWatch RSC FAS`, `msm_performance`, `WALT fmax_cap`) from capping or overwriting your clocks, allowing **OriginManager**, **3C CPU Manager**, **Scene**, and **FKM** to tune frequencies freely and reliably.
 
 - **100% RAM Runtime (`skip_mount`):** Zero modifications to `/system` or `/vendor`, clean **Play Integrity**, safe for **TempRoot**, and removing the module + rebooting restores stock 100%.
 - **Battery & Charging Protection Kept Intact:** Automatically skips every `cooling_device` related to `*chg*`, `*charger*`, `*battery*`, `*usb*`, and `*bcl*`.
@@ -30,10 +30,11 @@
 
 ---
 
-## Highlights in `v2.9.15-unlock` (including v2.9.14 → v2.9.6)
+## Highlights in `v2.9.16-unlock` (including v2.9.15 → v2.9.6)
 
 | Feature / Area | Previous Issue | Fix / Improvement |
 | :--- | :--- | :--- |
+| **Boost Service Switch (v2.9.16)** | *Stop system thermal services* also stopped `vivo-vperf-hal-1-0`, the service that briefly raises clocks when apps open or scroll | Separate WebUI switch (off by default) keeps only that service running while thermal services stay stopped; clock ceilings are still enforced. Expect somewhat higher idle clocks |
 | **Instant Re-lock on Screen-On (v2.9.15)** | During 45s screen-off sleep, waking the screen mid-cycle left the memory bus low for up to 45s | Polls screen state every 2s via sysfs (0 forks) during screen-off; re-locks bus and re-applies clocks the moment the screen turns on |
 | **Memory Bus Lock (v2.9.14)** | DDR / LLCC / L3 drop speed under light load, causing CPU/GPU stalls on sudden bursts | OriginManager toggle (`--bus-lock 1`) keeps the memory bus at max speed; auto-releases on screen-off and in Power Saving mode |
 | **OriginManager / Mis-saved Min (v2.9.14)** | Opening 3C/Scene during vivo's touch-boost min bump could save the wrong floor and lock it | `--save-clocks` lets OriginManager save the exact chosen clocks; other tuner apps must remain steady for ~4s before saving |
@@ -75,7 +76,7 @@
 
 ## Installation
 
-1. Download the latest release ZIP: **[vivo_iqoo_thermal_killer_v2.9.15-unlock.zip](https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.15-unlock/vivo_iqoo_thermal_killer_v2.9.15-unlock.zip)**.
+1. Download the latest release ZIP: **[vivo_iqoo_thermal_killer_v2.9.16-unlock.zip](https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.16-unlock/vivo_iqoo_thermal_killer_v2.9.16-unlock.zip)**.
 2. Open **KernelSU / KernelSU Next / APatch / Magisk** → **Modules** → **Install from storage** → select the downloaded ZIP.
 3. Reboot your device.
 
@@ -88,7 +89,7 @@ cat /data/adb/modules/vivo_iqoo_thermal_killer/thermal_killer.log
 ```sh
 ./build.sh
 ```
-The output ZIP is written to `dist/vivo_iqoo_thermal_killer_v2.9.15-unlock.zip`.
+The output ZIP is written to `dist/vivo_iqoo_thermal_killer_v2.9.16-unlock.zip`.
 
 ---
 
@@ -104,5 +105,5 @@ The output ZIP is written to `dist/vivo_iqoo_thermal_killer_v2.9.15-unlock.zip`.
 ## Author & Credits
 
 - Original foundation: **酷安: 怎又心存妄想** · **OriginHooks**
-- Bug fixes, optimizations (`v2.9.15-unlock`), packaging & releases: **[@huyzxr](https://github.com/huyzxr)**
+- Bug fixes, optimizations (`v2.9.16-unlock`), packaging & releases: **[@huyzxr](https://github.com/huyzxr)**
 - License: [MIT License](LICENSE)

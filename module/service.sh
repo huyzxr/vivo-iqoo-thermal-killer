@@ -1,13 +1,15 @@
 #!/system/bin/sh
 # ============================================================
-# Tắt điều khiển nhiệt độ & Mở khóa tùy chỉnh CPU/GPU v2.9.15-unlock
+# Tắt điều khiển nhiệt độ & Mở khóa tùy chỉnh CPU/GPU v2.9.16-unlock
 # - 100% thao tác RAM (/sys, /proc, bind-mount RAM, stop service) +
 #   skip_mount: KHÔNG đụng phân vùng, khởi động lại là về gốc.
 # - Tắt dịch vụ nhiệt & ép xung hệ thống (perf2-hal-1-0, poweropt,
-#   thermal-engine, thermal-engine-v2, vivo-vperf-hal-1-0,
+#   thermal-engine, thermal-engine-v2, vivo-vperf-hal-1-0 (xem v2.9.16),
 #   vendor.perfservice, vendor.vivoperfservice). Bỏ dừng lặp
 #   vendor.thermal-hal (lazy AIDL HAL) để tránh spawn-kill mỗi 4s.
 # - Tắt & khóa chỉ đọc /sys/rsc/fas/{enable,fla_enable,fla_min_cap_guarantee}.
+# - v2.9.16: công tắc boost_service: để riêng dịch vụ tăng tốc của vivo (vivo-vperf-hal-1-0)
+#   chạy trong khi dịch vụ nhiệt vẫn bị dừng; không kéo xuống sàn xung nó vừa nâng.
 # - v2.9.15: tắt màn hình vẫn xem màn hình mỗi 2 giây → bật màn hình là khóa bus / áp xung lại ngay.
 # - v2.9.14: --save-clocks cho app OriginManager (lưu đúng mức người dùng chọn);
 #   --bus-lock: khóa DDR/LLCC/L3 ở mức cao nhất (thả khi tắt màn hình / Tiết kiệm);
@@ -46,7 +48,7 @@
 # ============================================================
 
 MODDIR=${0%/*}
-VER="v2.9.15-unlock"
+VER="v2.9.16-unlock"
 LOG="$MODDIR/thermal_killer.log"
 LOCK="$MODDIR/.daemon.lock"
 SAVED_CLOCKS="/data/adb/.vivo_thermal_killer_clocks"
@@ -75,7 +77,7 @@ FAS_NODES="/sys/rsc/fas/enable /sys/rsc/fas/fla_enable /sys/rsc/fas/fla_min_cap_
 UEPP_DIRS="/system/etc/uepp/plugins/com.ueppp.misc.cpu.UtilPlugin /system_ext/etc/uepp/plugins/com.ueppp.misc.cpu.UtilPlugin /product/etc/uepp/plugins/com.ueppp.misc.cpu.UtilPlugin"
 
 # Tính năng bật/tắt được từ WebUI (1 = bật). Thứ tự = thứ tự ghi vào CONF.
-FEATURE_KEYS="stop_services clear_cooling thermal_lock clock_keep block_pem lock_fas unlock_kernel"
+FEATURE_KEYS="stop_services clear_cooling thermal_lock clock_keep block_pem lock_fas unlock_kernel boost_service"
 # Chế độ chuyển nhanh (WebUI). Cả hai chế độ đều GIỮ tắt giới hạn nhiệt;
 # "save" chỉ trả lại cho vivo quyền hạ xung khi dùng nhẹ (PEM/FAS) và bỏ giữ xung.
 PROFILE_GAME="stop_services=1 clear_cooling=1 thermal_lock=1 clock_keep=1 block_pem=1 lock_fas=1 unlock_kernel=1"
@@ -108,12 +110,16 @@ F_CLOCK_KEEP=1
 F_BLOCK_PEM=1
 F_LOCK_FAS=1
 F_UNLOCK_KERNEL=1
+F_BOOST_SERVICE=0
 CONF_SIG=""
 
 # App chỉnh xung được phép thay đổi mức xung đã lưu (tên tiến trình chính)
 TUNER_PKGS="ccc71.st.cpu ccc71.at.free ccc71.at ccc71.pmw com.omarea.vtools com.omarea.vboot com.franco.kernel com.grarak.kerneladiutor com.smartpack.kernelmanager"
 
 SERVICES="perf2-hal-1-0 poweropt-service thermal-engine thermal-engine-v2 vendor.thermal-engine vivo-vperf-hal-1-0 vendor.vivo.hardware.vperf-service vendor.perfservice vendor.vivoperfservice vendor.qti.hardware.perf2-hal-service vendor.qti.hardware.perf-hal-service"
+# Dịch vụ tăng tốc: nâng xung trong chốc lát khi mở / đóng app, cuộn. Đo trên V2352A: chạy
+# một mình thì không hạ trần xung (thứ bóp xung là các dịch vụ còn lại trong SERVICES).
+BOOST_SERVICES="vivo-vperf-hal-1-0 vendor.vivo.hardware.vperf-service"
 
 umask 022
 
@@ -319,9 +325,32 @@ is_screen_on() {
   return 0
 }
 
+is_boost_service() {
+  case " $BOOST_SERVICES " in *" $1 "*) return 0 ;; esac
+  return 1
+}
+
+# Bật lại dịch vụ tăng tốc nếu đang dừng, và bỏ nó khỏi danh sách dịch vụ module đã dừng
+start_boost_service() {
+  for s in $BOOST_SERVICES; do
+    [ "$(getprop "init.svc.$s" 2>/dev/null)" = "stopped" ] || continue
+    setprop ctl.start "$s" 2>/dev/null
+    log "Đã bật dịch vụ tăng tốc: $s"
+  done
+  kept=""
+  for s in $STOPPED_SVCS; do
+    is_boost_service "$s" || kept="${kept:+$kept }$s"
+  done
+  if [ "$kept" != "$STOPPED_SVCS" ]; then
+    STOPPED_SVCS="$kept"
+    printf '%s\n' $STOPPED_SVCS > "$STOPPED_LIST" 2>/dev/null
+  fi
+}
+
 stop_services() {
   svc_run=$(getprop 2>/dev/null | grep -E '^\[init\.svc\.[^]]+\]: \[(running|restarting)\]')
   for s in $SERVICES; do
+    [ "$F_BOOST_SERVICE" -eq 1 ] && is_boost_service "$s" && continue
     case "$svc_run" in
       *"[init.svc.$s]"*)
         stop "$s" 2>/dev/null
@@ -338,7 +367,9 @@ stop_services() {
         ;;
     esac
   done
-  if [ "$CYCLE" -eq 1 ] || [ "$DAEMON_RESPAWNED" -eq 1 ]; then
+  if [ "$F_BOOST_SERVICE" -eq 1 ]; then
+    start_boost_service
+  elif [ "$CYCLE" -eq 1 ] || [ "$DAEMON_RESPAWNED" -eq 1 ]; then
     setprop ctl.interface_stop vendor.vivo.hardware.vperf@1.0::IVPerf/default 2>/dev/null
   fi
 }
@@ -408,6 +439,8 @@ unlock_msm_performance() {
       fi
     fi
 
+    # Sàn ở đây có thể do dịch vụ tăng tốc vừa nâng
+    [ "$F_BOOST_SERVICE" -eq 1 ] && continue
     node="$dir/cpu_min_freq"
     if rd "$node"; then
       cur="$RV"
@@ -666,6 +699,23 @@ lookup() {
   esac
 }
 
+# Sàn min cao hơn mức đã lưu là do dịch vụ tăng tốc nâng tạm: coi như đúng mức đã lưu,
+# để không kéo xuống và không lưu nhầm thành mức của người dùng.
+ignore_boost_floors() {
+  masked=""
+  for kv in $SNAP; do
+    k=${kv%%=*}
+    case "$k" in
+      *_min|gpu_min_mhz)
+        lookup "$k" "$SAVED_SNAP"
+        is_num "$LV" && [ "${kv#*=}" -gt "$LV" ] && kv="$k=$LV"
+        ;;
+    esac
+    masked="$masked $kv"
+  done
+  SNAP=${masked# }
+}
+
 write_saved() {
   printf '%s\n' $SAVED_SNAP > "$SAVED_CLOCKS.tmp" 2>/dev/null && mv "$SAVED_CLOCKS.tmp" "$SAVED_CLOCKS" 2>/dev/null
 }
@@ -758,6 +808,7 @@ enforce_saved() {
       gpu_min_mhz)
         rd "$KGSL/min_clock_mhz" || continue
         [ "$RV" = "$v" ] && continue
+        [ "$F_BOOST_SERVICE" -eq 1 ] && is_num "$RV" && [ "$RV" -gt "$v" ] && continue
         cur="$RV"
         wval "$KGSL/min_clock_mhz" "$v"
         rd "$KGSL/min_clock_mhz"
@@ -768,6 +819,7 @@ enforce_saved() {
         node="$CPUFREQ/${k%_min}/scaling_min_freq"
         rd "$node" || continue
         [ "$RV" = "$v" ] && continue
+        [ "$F_BOOST_SERVICE" -eq 1 ] && is_num "$RV" && [ "$RV" -gt "$v" ] && continue
         cur="$RV"
         wval "$node" "$v"
         # Sàn min bị nâng tạm (boost chạm/ứng dụng của vivo, thường là QoS riêng
@@ -833,6 +885,7 @@ manage_clocks() {
   [ "$F_CLOCK_KEEP" -eq 1 ] || return 0
   build_snap
   [ -n "$SNAP" ] || return 0
+  [ "$F_BOOST_SERVICE" -eq 1 ] && ignore_boost_floors
 
   if [ "$SNAP" = "$SAVED_SNAP" ]; then
     TUNER_STABLE=0
@@ -907,7 +960,7 @@ manage_clocks() {
 
 load_config() {
   F_STOP_SERVICES=1; F_CLEAR_COOLING=1; F_THERMAL_LOCK=1; F_CLOCK_KEEP=1
-  F_BLOCK_PEM=1; F_LOCK_FAS=1; F_UNLOCK_KERNEL=1
+  F_BLOCK_PEM=1; F_LOCK_FAS=1; F_UNLOCK_KERNEL=1; F_BOOST_SERVICE=0
   if [ -r "$CONF" ]; then
     while IFS='=' read -r ck cv || [ -n "$ck" ]; do
       case "$cv" in 0|1) ;; *) continue ;; esac
@@ -919,6 +972,7 @@ load_config() {
         block_pem)     F_BLOCK_PEM=$cv ;;
         lock_fas)      F_LOCK_FAS=$cv ;;
         unlock_kernel) F_UNLOCK_KERNEL=$cv ;;
+        boost_service) F_BOOST_SERVICE=$cv ;;
       esac
     done < "$CONF"
   fi
@@ -926,7 +980,7 @@ load_config() {
   rd "$BUS_FILE" && [ "$RV" = "1" ] && BUS_LOCK=1
   # Tương thích v2.9.8: file no_thermal_lock = tắt khóa trạng thái nhiệt
   [ -f "$MODDIR/no_thermal_lock" ] && F_THERMAL_LOCK=0
-  CONF_SIG="stop_services=$F_STOP_SERVICES clear_cooling=$F_CLEAR_COOLING thermal_lock=$F_THERMAL_LOCK clock_keep=$F_CLOCK_KEEP block_pem=$F_BLOCK_PEM lock_fas=$F_LOCK_FAS unlock_kernel=$F_UNLOCK_KERNEL"
+  CONF_SIG="stop_services=$F_STOP_SERVICES clear_cooling=$F_CLEAR_COOLING thermal_lock=$F_THERMAL_LOCK clock_keep=$F_CLOCK_KEEP block_pem=$F_BLOCK_PEM lock_fas=$F_LOCK_FAS unlock_kernel=$F_UNLOCK_KERNEL boost_service=$F_BOOST_SERVICE"
 }
 
 write_config() {
@@ -1071,7 +1125,7 @@ run_cycle() {
     INIT_NOW=0
     [ "$F_BLOCK_PEM" -eq 1 ] && disable_uepp_cpu_util_plugin
     [ "$F_LOCK_FAS" -eq 1 ] && disable_and_lock_rsc_fas 1
-    [ "$F_UNLOCK_KERNEL" -eq 1 ] && reset_sched_boost
+    [ "$F_UNLOCK_KERNEL" -eq 1 ] && [ "$F_BOOST_SERVICE" -eq 0 ] && reset_sched_boost
     prepare_cpu_gpu_nodes
     ensure_touch_opt
   else
@@ -1131,7 +1185,7 @@ case "$1" in
     echo "version=$VER"
     for kv in $CONF_SIG; do echo "f_$kv"; done
     echo "bus_lock=$BUS_LOCK"
-    case "$CONF_SIG" in
+    case "${CONF_SIG% boost_service=*}" in
       "$PROFILE_GAME") echo "profile=game" ;;
       "$PROFILE_SAVE") echo "profile=save" ;;
       *) echo "profile=custom" ;;
@@ -1176,9 +1230,10 @@ case "$1" in
     exit 0
     ;;
   --profile)
+    load_config   # dịch vụ tăng tốc là lựa chọn riêng, đổi chế độ không làm mất
     case "$2" in
-      game) CONF_SIG="$PROFILE_GAME"; pname="Chơi game" ;;
-      save) CONF_SIG="$PROFILE_SAVE"; pname="Tiết kiệm" ;;
+      game) CONF_SIG="$PROFILE_GAME boost_service=$F_BOOST_SERVICE"; pname="Chơi game" ;;
+      save) CONF_SIG="$PROFILE_SAVE boost_service=$F_BOOST_SERVICE"; pname="Tiết kiệm" ;;
       *) echo "ERR chế độ không hợp lệ"; exit 1 ;;
     esac
     rm -f "$MODDIR/no_thermal_lock"
@@ -1253,7 +1308,7 @@ if [ "$1" = "--daemon-loop" ]; then
   [ -r "$STOPPED_LIST" ] && STOPPED_SVCS=$(tr '\n' ' ' < "$STOPPED_LIST") && STOPPED_SVCS=${STOPPED_SVCS% }
   log "Khởi chạy $VER PID=$$ (bật màn: ${INTERVAL_ON}s | tắt màn: ${INTERVAL_OFF}s)"
   log "Mức xung đang giữ: $SAVED_SNAP"
-  case "$CONF_SIG" in *=0*) log "Tính năng đang tắt:$(for kv in $CONF_SIG; do case $kv in *=0) printf ' %s' "${kv%=0}";; esac; done)" ;; esac
+  case "${CONF_SIG% boost_service=*}" in *=0*) log "Tính năng đang tắt:$(for kv in ${CONF_SIG% boost_service=*}; do case $kv in *=0) printf ' %s' "${kv%=0}";; esac; done)" ;; esac
   apply_disabled_features
   nap_init
   run_cycle
