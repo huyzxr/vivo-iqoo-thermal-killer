@@ -331,9 +331,7 @@ var I18N = {
     lk_site: 'Trang giới thiệu', lk_changelog: 'Lịch sử thay đổi',
     about_foot: 'MIT License · Thông tin tác giả cập nhật trực tiếp từ GitHub khi có mạng.',
     sh_no: 'Hủy', sh_yes: 'Đồng ý',
-    f_stop_services: 'Dừng dịch vụ nhiệt hệ thống', fd_stop_services: 'Dừng thermal-engine, poweropt và perf HAL – các dịch vụ của vivo tự hạ xung khi máy ấm.\nTắt: bật lại các dịch vụ này, máy hạ xung khi nóng như gốc.',
-    f_boost_service: 'Giữ dịch vụ tăng tốc của vivo', fd_boost_service: 'Mặc định tắt. Bật: để dịch vụ tăng tốc vperf của vivo chạy (dịch vụ nhiệt vẫn bị dừng). vperf nâng xung khi mở app, cuộn và có thể giữ sàn xung cao hơn khi một số app đang mở.\nMượt hơn một chút nhưng tốn pin hơn; khi bật, module không kéo sàn Tối thiểu về mức bạn chọn.',
-    svc_boost_on: 'Dịch vụ tăng tốc đang chạy',
+    f_stop_services: 'Dừng dịch vụ nhiệt hệ thống', fd_stop_services: 'Dừng thermal-engine, poweropt và perf HAL – các dịch vụ của vivo tự hạ xung khi máy ấm – cùng dịch vụ tăng tốc vperf.\nTắt: bật lại các dịch vụ này, máy hạ xung khi nóng như gốc.',
     f_clear_cooling: 'Gỡ bóp xung của kernel', fd_clear_cooling: 'Đưa cooling device của CPU/GPU về 0 để kernel không bóp xung. Luôn giữ bảo vệ sạc, pin và BCL (chống sụt áp).\nTắt: module ngừng can thiệp, kernel tự điều khiển lại.',
     f_thermal_lock: 'Khóa trạng thái nhiệt Android', fd_thermal_lock: 'Giữ trạng thái nhiệt Android ở mức 0: game và GameCube không nhận cảnh báo nóng nên không tự hạ FPS.\nTắt: Android báo trạng thái nhiệt thật.',
     f_clock_keep: 'Giữ mức xung đã chỉnh', fd_clock_keep: 'Giữ đúng mức xung bạn chọn trong OriginManager / 3C / Scene, tự kéo về khi hệ thống đổi và áp lại sau khởi động. Cần bật để khóa bus bộ nhớ hoạt động.\nTắt: hệ thống tự do đổi xung, khóa bus được thả.',
@@ -379,9 +377,7 @@ var I18N = {
     lk_site: 'Project page', lk_changelog: 'Changelog',
     about_foot: 'MIT License · Author info is updated live from GitHub when online.',
     sh_no: 'Cancel', sh_yes: 'OK',
-    f_stop_services: 'Stop system thermal services', fd_stop_services: 'Stops thermal-engine, poweropt and the perf HAL – vivo services that lower clocks when the phone gets warm.\nOff: restarts them, so the phone throttles when hot like stock.',
-    f_boost_service: 'Keep vivo\'s boost service', fd_boost_service: 'Off by default. On: lets the vivo vperf boost service run (thermal services stay stopped). vperf raises clocks when opening apps or scrolling and may hold a higher minimum clock while some apps are open.\nA bit smoother but uses more battery; while on, the module does not pull the minimum back to your setting.',
-    svc_boost_on: 'Boost service running',
+    f_stop_services: 'Stop system thermal services', fd_stop_services: 'Stops thermal-engine, poweropt and the perf HAL – vivo services that lower clocks when the phone gets warm – and the vperf boost service.\nOff: restarts them, so the phone throttles when hot like stock.',
     f_clear_cooling: 'Remove kernel throttling', fd_clear_cooling: 'Sets CPU/GPU cooling devices to 0 so the kernel does not throttle. Charging, battery and BCL (brown-out) protection is always kept.\nOff: the module stops interfering and the kernel takes control again.',
     f_thermal_lock: 'Lock Android thermal status', fd_thermal_lock: 'Keeps Android thermal status at 0: games and GameCube get no heat warnings, so they do not drop FPS on their own.\nOff: Android reports the real thermal status.',
     f_clock_keep: 'Keep your clock settings', fd_clock_keep: 'Keeps exactly the clocks you set in OriginManager / 3C / Scene, pulls them back when the system changes them and re-applies them after boot. Required for the memory bus lock.\nOff: the system may change clocks freely and the bus lock is released.',
@@ -427,9 +423,7 @@ var I18N = {
     lk_site: '项目主页', lk_changelog: '更新日志',
     about_foot: 'MIT 许可证 · 联网时作者信息从 GitHub 实时更新。',
     sh_no: '取消', sh_yes: '确定',
-    f_stop_services: '停止系统温控服务', fd_stop_services: '停止 thermal-engine、poweropt 和 perf HAL——vivo 在手机发热时降低频率的服务。\n关闭：重新启动这些服务，发热时会像原厂一样降频。',
-    f_boost_service: '保留 vivo 加速服务', fd_boost_service: '默认关闭。开启：让 vivo 的 vperf 加速服务运行（温控服务仍保持停止）。vperf 会在打开应用、滑动时提升频率，部分应用打开时还可能保持较高的最低频率。\n更流畅一些但更耗电；开启时模块不会把最低频率拉回你的设定。',
-    svc_boost_on: '加速服务运行中',
+    f_stop_services: '停止系统温控服务', fd_stop_services: '停止 thermal-engine、poweropt 和 perf HAL——vivo 在手机发热时降低频率的服务，以及 vperf 加速服务。\n关闭：重新启动这些服务，发热时会像原厂一样降频。',
     f_clear_cooling: '解除内核降频', fd_clear_cooling: '将 CPU/GPU cooling device 归零，使内核不再降频。始终保留充电、电池和 BCL（欠压）保护。\n关闭：模块停止干预，由内核重新控制。',
     f_thermal_lock: '锁定 Android 温控状态', fd_thermal_lock: '将 Android 温控状态保持为 0：游戏和 GameCube 收不到发热警告，不会自行降帧。\n关闭：Android 报告真实的温控状态。',
     f_clock_keep: '保持已设定的频率', fd_clock_keep: '保持你在 OriginManager / 3C / Scene 中设定的频率，系统改动时自动恢复，开机后重新应用。内存总线锁定需要开启此项。\n关闭：系统可自由更改频率，并释放总线锁定。',
@@ -475,9 +469,7 @@ var I18N = {
     lk_site: 'Страница проекта', lk_changelog: 'Список изменений',
     about_foot: 'Лицензия MIT · Данные автора обновляются с GitHub при наличии сети.',
     sh_no: 'Отмена', sh_yes: 'OK',
-    f_stop_services: 'Остановить системные термосервисы', fd_stop_services: 'Останавливает thermal-engine, poweropt и perf HAL — службы vivo, снижающие частоты при нагреве.\nВыкл.: перезапускает их, при нагреве телефон троттлит как в стоке.',
-    f_boost_service: 'Оставить службу ускорения vivo', fd_boost_service: 'По умолчанию выкл. Вкл.: разрешает работу службы ускорения vperf от vivo (термослужбы остаются остановленными). vperf поднимает частоты при открытии приложений и прокрутке и может держать повышенный минимум, пока открыты некоторые приложения.\nЧуть плавнее, но больше расход батареи; пока включено, модуль не возвращает минимум к вашей настройке.',
-    svc_boost_on: 'Служба ускорения работает',
+    f_stop_services: 'Остановить системные термосервисы', fd_stop_services: 'Останавливает thermal-engine, poweropt и perf HAL — службы vivo, снижающие частоты при нагреве, — а также службу ускорения vperf.\nВыкл.: перезапускает их, при нагреве телефон троттлит как в стоке.',
     f_clear_cooling: 'Снять троттлинг ядра', fd_clear_cooling: 'Сбрасывает cooling device CPU/GPU в 0, чтобы ядро не снижало частоты. Защита зарядки, батареи и BCL (просадка напряжения) всегда сохраняется.\nВыкл.: модуль перестаёт вмешиваться, управление возвращается ядру.',
     f_thermal_lock: 'Заблокировать термостатус Android', fd_thermal_lock: 'Держит термостатус Android на 0: игры и GameCube не получают предупреждений о нагреве и не снижают FPS сами.\nВыкл.: Android сообщает реальный термостатус.',
     f_clock_keep: 'Сохранять настройки частот', fd_clock_keep: 'Держит ровно те частоты, что вы задали в OriginManager / 3C / Scene, возвращает их при изменении системой и применяет после загрузки. Нужно для блокировки шины памяти.\nВыкл.: система свободно меняет частоты, блокировка шины снимается.',
@@ -532,8 +524,7 @@ var FEATURES = [
   ['clock_keep',    '📌', 'var(--green)'],
   ['block_pem',     '🚫', 'var(--orange)'],
   ['lock_fas',      '🔒', 'var(--red)'],
-  ['unlock_kernel', '🚀', '#AF52DE'],
-  ['boost_service', '⚡', '#FFB300']
+  ['unlock_kernel', '🚀', '#AF52DE']
 ];
 
 var $ = function(id){ return document.getElementById(id); };
@@ -558,7 +549,7 @@ function exec(cmd, timeoutMs){
 }
 
 // Dữ liệu mẫu khi mở bằng trình duyệt thường
-var MOCK_F = {stop_services:1, clear_cooling:1, thermal_lock:1, clock_keep:1, block_pem:1, lock_fas:1, unlock_kernel:1, boost_service:0};
+var MOCK_F = {stop_services:1, clear_cooling:1, thermal_lock:1, clock_keep:1, block_pem:1, lock_fas:1, unlock_kernel:1};
 function mock(cmd){
   if (cmd.indexOf('--status') > 0) {
     var f = Object.keys(MOCK_F).map(function(k){ return 'f_' + k + '=' + MOCK_F[k]; }).join('\n');
@@ -703,13 +694,8 @@ function render(s){
 
   var svc = (s.services || '').split(/\s+/).filter(Boolean);
   var running = svc.filter(function(x){ return /:running|:restarting/.test(x); });
-  // Dịch vụ tăng tốc được phép chạy thì không tính là dịch vụ nhiệt còn sót
-  var boostOn = s.f_boost_service === '1';
-  var boostRun = boostOn && running.some(function(x){ return x.indexOf('vivo-vperf') === 0; });
-  if (boostOn) running = running.filter(function(x){ return x.indexOf('vivo-vperf') !== 0; });
   $('svc-val').textContent = svc.length ? (running.length ? t('svc_n_running', {n: running.length}) : t('svc_all_stopped')) : '–';
-  $('svc-sub').textContent = running.length ? running.map(function(x){ return x.split(':')[0]; }).join(', ') : 'thermal-engine, poweropt, perf HAL' + (boostOn ? '' : ', vperf');
-  if (boostRun) $('svc-sub').textContent += ' · ' + t('svc_boost_on');
+  $('svc-sub').textContent = running.length ? running.map(function(x){ return x.split(':')[0]; }).join(', ') : 'thermal-engine, poweropt, perf HAL, vperf';
 
   var snap = parseSnap(s.snap), saved = parseSnap(s.saved), clk = $('clk');
   clk.innerHTML = '';
@@ -720,8 +706,7 @@ function render(s){
     var b = document.createElement('b'); b.textContent = parts[0];
     if (parts[1]) { var i = document.createElement('i'); i.textContent = ' · ' + parts[1]; b.appendChild(i); }
     var sp = document.createElement('span');
-    // Sàn cao hơn mức đã lưu là do dịch vụ tăng tốc nâng tạm
-    var diff = s1 !== '–' && (a2 !== s2 || (a1 !== s1 && !(boostOn && +a1 > +s1)));
+    var diff = applied !== sv && s1 !== '–';
     sp.className = diff ? 'diff' : '';
     sp.textContent = diff ? t('clk_diff', {a: applied, s: sv}) : t('clk_same', {a: applied}).replace('MHz', unitMHz());
     tx.appendChild(b); tx.appendChild(sp);
@@ -740,7 +725,7 @@ function render(s){
     var inp = $('sw-' + f[0]);
     if (busy[f[0]]) return;
     inp.disabled = false;
-    inp.checked = f[0] === 'boost_service' ? s.f_boost_service === '1' : s['f_' + f[0]] !== '0';
+    inp.checked = s['f_' + f[0]] !== '0';
   });
   modeUI(s.profile || 'custom');
 }

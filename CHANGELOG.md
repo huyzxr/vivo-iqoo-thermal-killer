@@ -1,5 +1,13 @@
 # Lịch sử phiên bản (Changelog)
 
+## v2.9.18-unlock (versionCode 47) — 2026-12-28
+
+### Bỏ công tắc dịch vụ tăng tốc của vivo
+- Bỏ công tắc **Giữ dịch vụ tăng tốc của vivo** (có ở 2.9.16 và 2.9.17). `vivo-vperf-hal-1-0` lại bị dừng cùng các dịch vụ nhiệt như bản 2.9.15.
+- **Lý do:** đo trên V2352A lúc đóng app, dù công tắc bật và CPU ở xung cao nhất, khung hình đầu tiên vẫn mất 29, 36 và 126 ms (3 lần), so với 26–40 ms khi tắt (5 lần). Đổi lại, xung lúc nghỉ cao hơn.
+- Đang bật công tắc này ở bản cũ thì không phải làm gì: khóa `boost_service` còn sót trong cấu hình được bỏ qua, xung tối thiểu trở về đúng mức đã lưu.
+- Ghi chú cho từng công tắc của bản 2.9.17 vẫn giữ nguyên.
+
 ## v2.9.17-unlock (versionCode 46) — 2026-12-28
 
 ### WebUI: ghi chú rõ cho từng công tắc
