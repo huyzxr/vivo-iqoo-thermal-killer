@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # ============================================================
-# Tắt điều khiển nhiệt độ & Mở khóa tùy chỉnh CPU/GPU v2.9.18-unlock
+# Tắt điều khiển nhiệt độ & Mở khóa tùy chỉnh CPU/GPU v2.9.19-unlock
 # - 100% thao tác RAM (/sys, /proc, bind-mount RAM, stop service) +
 #   skip_mount: KHÔNG đụng phân vùng, khởi động lại là về gốc.
 # - Tắt dịch vụ nhiệt & ép xung hệ thống (perf2-hal-1-0, poweropt,
@@ -8,6 +8,7 @@
 #   vendor.perfservice, vendor.vivoperfservice). Bỏ dừng lặp
 #   vendor.thermal-hal (lazy AIDL HAL) để tránh spawn-kill mỗi 4s.
 # - Tắt & khóa chỉ đọc /sys/rsc/fas/{enable,fla_enable,fla_min_cap_guarantee}.
+# - v2.9.19: tiến trình nền tự tách khỏi nhóm tiến trình của app đã chạy nó (WebUI / nút Hành động) → vivo dọn app đó không giết theo.
 # - v2.9.18: bỏ công tắc dịch vụ tăng tốc (boost_service, có ở 2.9.16 và 2.9.17). Khóa còn sót trong
 #   cấu hình được bỏ qua; vivo-vperf-hal-1-0 lại bị dừng cùng các dịch vụ nhiệt.
 # - v2.9.17: WebUI ghi chú rõ cho mọi công tắc (làm gì / tắt thì sao).
@@ -49,7 +50,7 @@
 # ============================================================
 
 MODDIR=${0%/*}
-VER="v2.9.18-unlock"
+VER="v2.9.19-unlock"
 LOG="$MODDIR/thermal_killer.log"
 LOCK="$MODDIR/.daemon.lock"
 SAVED_CLOCKS="/data/adb/.vivo_thermal_killer_clocks"
@@ -1094,6 +1095,24 @@ run_cycle() {
 
 # Dùng SIGKILL: tiến trình nền được khởi chạy qua `ksud late-load` (TempRoot qua adb)
 # thừa hưởng trạng thái bỏ qua SIGTERM và shell không thể gỡ lại → `kill` thường không diệt được.
+# Tiến trình nền chạy từ WebUI / nút Hành động / app (su) nằm chung nhóm tiến trình
+# (cgroup uid_X/pid_Y) với app đó. Khi vivo dọn app (rms_ams / ActivityManager, hay xảy ra
+# lúc chơi game) cả nhóm bị SIGKILL → tiến trình nền chết theo dù oom_score_adj = -1000.
+# Chuyển về nhóm gốc để chỉ còn module tự quản lý vòng đời của nó.
+escape_app_cgroup() {
+  CG_FROM=""
+  while IFS= read -r l; do
+    case "$l" in 0::/*) CG_FROM=${l#0::} ;; esac
+  done < "/proc/$$/cgroup" 2>/dev/null
+  for g in /sys/fs/cgroup /acct; do
+    [ -w "$g/cgroup.procs" ] && echo "$$" > "$g/cgroup.procs" 2>/dev/null
+  done
+  case "$CG_FROM" in
+    ""|/) ;;
+    *) log "Đã tách tiến trình nền khỏi nhóm tiến trình của app ($CG_FROM) để hệ thống không giết theo" ;;
+  esac
+}
+
 kill_duplicate_daemons() {
   if [ -r "$LOCK" ]; then
     old_pid=$(cat "$LOCK" 2>/dev/null)
@@ -1248,6 +1267,7 @@ esac
 
 if [ "$1" = "--daemon-loop" ]; then
   echo -1000 > /proc/self/oom_score_adj 2>/dev/null
+  escape_app_cgroup
   echo "$$" > "$LOCK" 2>/dev/null
   trap 'RELOAD_REQ=1' USR1 HUP
   init_static

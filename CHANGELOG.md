@@ -1,5 +1,12 @@
 # Lịch sử phiên bản (Changelog)
 
+## v2.9.19-unlock (versionCode 48) — 2026-12-29
+
+### Sửa lỗi tiến trình nền bị vivo giết theo app
+- **Vấn đề:** chạy từ WebUI (nút Khởi động lại) hoặc nút Hành động, tiến trình nền nằm chung nhóm tiến trình (cgroup `apps/uid_X/pid_Y`) với app quản lý root. Khi vivo dọn app đó (`rms_ams` / `ActivityManager` trong system_server, hay xảy ra lúc chơi game vì thiếu RAM) cả nhóm bị SIGKILL, kể cả tiến trình nền có `oom_score_adj -1000`. Đo trên V2352A: tiến trình nền chết khoảng 20 giây sau khi khởi động. Từ đó không còn ai gỡ cooling device khi máy nóng hay giữ mức xung đã lưu → dễ lag khi chơi lâu.
+- **Sửa:** khi khởi động, tiến trình nền tự chuyển về nhóm gốc (`/sys/fs/cgroup`) và ghi vào nhật ký "Đã tách tiến trình nền khỏi nhóm tiến trình của app …".
+- **Đã thử trên V2352A:** chạy tiến trình nền từ bên trong nhóm của SukiSU, rồi đóng hẳn SukiSU (force-stop) → tiến trình nền vẫn sống, không nhận tín hiệu giết nào.
+
 ## v2.9.18-unlock (versionCode 47) — 2026-12-28
 
 ### Bỏ công tắc dịch vụ tăng tốc của vivo

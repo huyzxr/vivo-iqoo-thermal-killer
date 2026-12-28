@@ -13,7 +13,7 @@
 [![License](https://img.shields.io/badge/License-MIT-636366?style=for-the-badge)](LICENSE)
 
 **[🌐 项目主页 (GitHub Pages)](https://huyzxr.github.io/vivo-iqoo-thermal-killer/?lang=zh)** ·
-**[⬇️ 下载模块 (.zip) v2.9.18-unlock](https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.18-unlock/vivo_iqoo_thermal_killer_v2.9.18-unlock.zip)** ·
+**[⬇️ 下载模块 (.zip) v2.9.19-unlock](https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.19-unlock/vivo_iqoo_thermal_killer_v2.9.19-unlock.zip)** ·
 **[📜 更新日志](CHANGELOG.md)**
 
 </div>
@@ -22,7 +22,7 @@
 
 ## 简介
 
-**vivo/iQOO Thermal Killer (`v2.9.18-unlock`)** 是一款适用于 **KernelSU / KernelSU Next / APatch / Magisk** 的模块，用于移除 CPU/GPU 温控降频，并阻止 OriginOS / FuntouchOS 系统组件（`thermal-engine`、`PEM`、`GameWatch RSC FAS`、`msm_performance`、`WALT fmax_cap`）擅自限频或覆写频率，让 **OriginManager**、**3C CPU Manager**、**Scene**、**FKM** 能够自由、稳定地调整频率。
+**vivo/iQOO Thermal Killer (`v2.9.19-unlock`)** 是一款适用于 **KernelSU / KernelSU Next / APatch / Magisk** 的模块，用于移除 CPU/GPU 温控降频，并阻止 OriginOS / FuntouchOS 系统组件（`thermal-engine`、`PEM`、`GameWatch RSC FAS`、`msm_performance`、`WALT fmax_cap`）擅自限频或覆写频率，让 **OriginManager**、**3C CPU Manager**、**Scene**、**FKM** 能够自由、稳定地调整频率。
 
 - **100% 纯内存运行（`skip_mount`）：** 不修改 `/system` 或 `/vendor` 分区，保持 **Play Integrity** 干净，兼容 **TempRoot**，卸载后重启即可 100% 恢复原厂状态。
 - **完整保留充电与电池保护：** 自动跳过所有与 `*chg*`、`*charger*`、`*battery*`、`*usb*`、`*bcl*` 相关的 `cooling_device`。
@@ -30,10 +30,11 @@
 
 ---
 
-## `v2.9.18-unlock` 核心亮点（含 v2.9.17 → v2.9.6）
+## `v2.9.19-unlock` 核心亮点（含 v2.9.18 → v2.9.6）
 
 | 项目 | 旧版问题 | 修复 / 改进 |
 | :--- | :--- | :--- |
+| **后台进程不再随应用被杀（v2.9.19）** | 从 WebUI / 操作按钮启动时，后台进程与 root 管理器应用处于同一进程组；vivo 清理该应用时（rms_ams / ActivityManager，游戏时常见）整组被 SIGKILL → 不再有人清除 cooling device、保持频率 | 启动时后台进程自动移到根 cgroup。已在 V2352A 上测试：从 SukiSU 内启动后强制停止 SukiSU → 后台进程仍然存活 |
 | **移除加速服务开关（v2.9.18）** | *保留 vivo 加速服务* 开关（v2.9.16、v2.9.17）会提高空闲频率；在 V2352A 上测量关闭应用时，第一帧并没有更快 | 开关已移除；`vivo-vperf-hal-1-0` 重新与温控服务一起停止，最低频率保持您保存的值 |
 | **开关说明更清楚（v2.9.17）** | WebUI 开关说明简短且术语多 | 每个开关都写明作用以及关闭后的效果（4 种语言）。 |
 | **亮屏即刻重新锁频（v2.9.15）** | 息屏后模块一口气休眠 45 秒，中途亮屏时内存总线可能低频长达 45 秒 | 息屏期间每 2 秒读取 sysfs 检测屏幕（0 fork）；亮屏瞬间立刻重新锁总线并恢复频率 |
@@ -77,7 +78,7 @@
 
 ## 安装方法
 
-1. 下载最新发行版 ZIP：**[vivo_iqoo_thermal_killer_v2.9.18-unlock.zip](https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.18-unlock/vivo_iqoo_thermal_killer_v2.9.18-unlock.zip)**。
+1. 下载最新发行版 ZIP：**[vivo_iqoo_thermal_killer_v2.9.19-unlock.zip](https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.19-unlock/vivo_iqoo_thermal_killer_v2.9.19-unlock.zip)**。
 2. 打开 **KernelSU / KernelSU Next / APatch / Magisk** → **模块** → **从本地安装** → 选择下载的 ZIP。
 3. 重启手机。
 
@@ -90,7 +91,7 @@ cat /data/adb/modules/vivo_iqoo_thermal_killer/thermal_killer.log
 ```sh
 ./build.sh
 ```
-生成的 ZIP 位于 `dist/vivo_iqoo_thermal_killer_v2.9.18-unlock.zip`。
+生成的 ZIP 位于 `dist/vivo_iqoo_thermal_killer_v2.9.19-unlock.zip`。
 
 ---
 
@@ -106,5 +107,5 @@ cat /data/adb/modules/vivo_iqoo_thermal_killer/thermal_killer.log
 ## 作者与致谢
 
 - 原始基础：**酷安: 怎又心存妄想** · **OriginHooks**
-- 修复、优化（`v2.9.18-unlock`）、打包与发布：**[@huyzxr](https://github.com/huyzxr)**
+- 修复、优化（`v2.9.19-unlock`）、打包与发布：**[@huyzxr](https://github.com/huyzxr)**
 - 开源协议：[MIT License](LICENSE)

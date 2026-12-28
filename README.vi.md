@@ -13,7 +13,7 @@
 [![License](https://img.shields.io/badge/License-MIT-636366?style=for-the-badge)](LICENSE)
 
 **[🌐 Trang Giới Thiệu (GitHub Pages)](https://huyzxr.github.io/vivo-iqoo-thermal-killer/?lang=vi)** ·
-**[⬇️ Tải Module (.zip) v2.9.18-unlock](https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.18-unlock/vivo_iqoo_thermal_killer_v2.9.18-unlock.zip)** ·
+**[⬇️ Tải Module (.zip) v2.9.19-unlock](https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.19-unlock/vivo_iqoo_thermal_killer_v2.9.19-unlock.zip)** ·
 **[📜 Changelog](CHANGELOG.md)**
 
 </div>
@@ -22,7 +22,7 @@
 
 ## Giới thiệu
 
-**vivo/iQOO Thermal Killer (`v2.9.18-unlock`)** là module **KernelSU / KernelSU Next / APatch / Magisk** giúp gỡ giới hạn nhiệt CPU/GPU và ngăn hệ thống OriginOS/FuntouchOS (`thermal-engine`, `PEM`, `GameWatch RSC FAS`, `msm_performance`, `WALT fmax_cap`) tự ý bóp hoặc ghi đè xung nhịp, giúp **3C CPU Manager**, **Scene**, **FKM** tùy chỉnh tần số tự do và ổn định.
+**vivo/iQOO Thermal Killer (`v2.9.19-unlock`)** là module **KernelSU / KernelSU Next / APatch / Magisk** giúp gỡ giới hạn nhiệt CPU/GPU và ngăn hệ thống OriginOS/FuntouchOS (`thermal-engine`, `PEM`, `GameWatch RSC FAS`, `msm_performance`, `WALT fmax_cap`) tự ý bóp hoặc ghi đè xung nhịp, giúp **3C CPU Manager**, **Scene**, **FKM** tùy chỉnh tần số tự do và ổn định.
 
 - **100% RAM Runtime (`skip_mount`):** Không chỉnh sửa phân vùng `/system` hay `/vendor`, sạch **Play Integrity**, an toàn cho **TempRoot**, khởi động lại sau khi gỡ là về nguyên bản 100%.
 - **Giữ nguyên bảo vệ sạc & pin:** Tự động bỏ qua toàn bộ `cooling_device` liên quan đến `*chg*`, `*charger*`, `*battery*`, `*usb*`, `*bcl*`.
@@ -30,10 +30,11 @@
 
 ---
 
-## Điểm mới nổi bật trong `v2.9.18-unlock` (gồm cả v2.9.17 → v2.9.7)
+## Điểm mới nổi bật trong `v2.9.19-unlock` (gồm cả v2.9.18 → v2.9.7)
 
 | Hạng mục | Lỗi ở bản trước | Đã sửa |
 | :--- | :--- | :--- |
+| **Tiến trình nền không còn bị giết theo app (v2.9.19)** | Chạy từ WebUI / nút Hành động thì tiến trình nền nằm chung nhóm tiến trình với app quản lý root; vivo dọn app đó (rms_ams / ActivityManager, hay xảy ra khi chơi game) là cả nhóm bị SIGKILL → không còn ai gỡ cooling device và giữ mức xung | Khi khởi động, tiến trình nền tự chuyển về nhóm gốc. Đã thử trên V2352A: chạy từ trong SukiSU rồi đóng hẳn SukiSU → tiến trình nền vẫn sống |
 | **Bỏ công tắc dịch vụ tăng tốc (v2.9.18)** | Công tắc *Giữ dịch vụ tăng tốc của vivo* (v2.9.16, v2.9.17) làm xung lúc nghỉ cao hơn; đo lúc đóng app trên V2352A, khung hình đầu tiên không nhanh hơn | Bỏ công tắc; `vivo-vperf-hal-1-0` lại bị dừng cùng các dịch vụ nhiệt, xung tối thiểu giữ đúng mức bạn đã lưu |
 | **Ghi chú rõ cho từng công tắc (v2.9.17)** | Mô tả công tắc trong WebUI ngắn và nhiều thuật ngữ | Mỗi công tắc ghi rõ làm gì và tắt thì sao (4 ngôn ngữ). |
 | **Khóa lại ngay khi bật màn hình (v2.9.15)** | Tắt màn hình module ngủ 45 giây, bật màn hình giữa chừng thì bus bộ nhớ ở mức thấp tới 45 giây | Khi tắt màn hình vẫn xem màn hình mỗi 2 giây (không fork); bật màn hình là khóa bus / áp xung lại ngay |
@@ -77,7 +78,7 @@
 
 ## Cài đặt
 
-1. Tải file ZIP phát hành mới nhất: **[vivo_iqoo_thermal_killer_v2.9.18-unlock.zip](https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.18-unlock/vivo_iqoo_thermal_killer_v2.9.18-unlock.zip)**.
+1. Tải file ZIP phát hành mới nhất: **[vivo_iqoo_thermal_killer_v2.9.19-unlock.zip](https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.19-unlock/vivo_iqoo_thermal_killer_v2.9.19-unlock.zip)**.
 2. Mở **KernelSU / KernelSU Next / APatch / Magisk** → mục **Mô-đun** → **Cài đặt từ bộ nhớ** → chọn file ZIP vừa tải.
 3. Khởi động lại thiết bị.
 
@@ -90,7 +91,7 @@ cat /data/adb/modules/vivo_iqoo_thermal_killer/thermal_killer.log
 ```sh
 ./build.sh
 ```
-File ZIP đầu ra nằm tại `dist/vivo_iqoo_thermal_killer_v2.9.18-unlock.zip`.
+File ZIP đầu ra nằm tại `dist/vivo_iqoo_thermal_killer_v2.9.19-unlock.zip`.
 
 ---
 
@@ -106,5 +107,5 @@ File ZIP đầu ra nằm tại `dist/vivo_iqoo_thermal_killer_v2.9.18-unlock.zip
 ## Tác giả & Ghi công
 
 - Nền tảng gốc: **酷安: 怎又心存妄想** · **OriginHooks**
-- Vá lỗi, tối ưu hóa (`v2.9.18-unlock`), đóng gói & phát hành: **[@huyzxr](https://github.com/huyzxr)**
+- Vá lỗi, tối ưu hóa (`v2.9.19-unlock`), đóng gói & phát hành: **[@huyzxr](https://github.com/huyzxr)**
 - Giấy phép: [MIT License](LICENSE)
