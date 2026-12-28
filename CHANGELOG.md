@@ -1,5 +1,12 @@
 # Lịch sử phiên bản (Changelog)
 
+## v2.9.17-unlock (versionCode 46) — 2026-12-28
+
+### WebUI: ghi chú rõ cho từng công tắc
+- Mỗi công tắc giờ có 2 dòng: **làm gì** và **tắt thì sao** (Tiếng Việt / English / 中文 / Русский). Ví dụ *Giữ mức xung đã chỉnh* ghi rõ cần bật để khóa bus bộ nhớ hoạt động; *Gỡ bóp xung của kernel* ghi rõ luôn giữ bảo vệ sạc / pin / BCL.
+- Công tắc **Giữ dịch vụ tăng tốc của vivo** chuyển xuống **cuối danh sách**, vẫn **mặc định tắt** (thiếu khóa `boost_service` trong cấu hình = tắt).
+- Sửa mô tả công tắc này cho đúng thực tế: đo trên V2352A, khi bật thì vperf giữ sàn cụm tiết kiệm ở 902 MHz liên tục (hơn 30 giây, màn hình bật, chỉ mở một app), không chỉ nâng xung trong chốc lát. Trần xung vẫn giữ nguyên; tắt lại thì module trả sàn Tối thiểu về đúng mức đã lưu ngay.
+
 ## v2.9.16-unlock (versionCode 45) — 2026-12-27
 
 ### Công tắc riêng cho dịch vụ tăng tốc của vivo

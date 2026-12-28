@@ -13,7 +13,7 @@
 [![License](https://img.shields.io/badge/License-MIT-636366?style=for-the-badge)](LICENSE)
 
 **[🌐 Trang Giới Thiệu (GitHub Pages)](https://huyzxr.github.io/vivo-iqoo-thermal-killer/?lang=vi)** ·
-**[⬇️ Tải Module (.zip) v2.9.16-unlock](https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.16-unlock/vivo_iqoo_thermal_killer_v2.9.16-unlock.zip)** ·
+**[⬇️ Tải Module (.zip) v2.9.17-unlock](https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.17-unlock/vivo_iqoo_thermal_killer_v2.9.17-unlock.zip)** ·
 **[📜 Changelog](CHANGELOG.md)**
 
 </div>
@@ -22,7 +22,7 @@
 
 ## Giới thiệu
 
-**vivo/iQOO Thermal Killer (`v2.9.16-unlock`)** là module **KernelSU / KernelSU Next / APatch / Magisk** giúp gỡ giới hạn nhiệt CPU/GPU và ngăn hệ thống OriginOS/FuntouchOS (`thermal-engine`, `PEM`, `GameWatch RSC FAS`, `msm_performance`, `WALT fmax_cap`) tự ý bóp hoặc ghi đè xung nhịp, giúp **3C CPU Manager**, **Scene**, **FKM** tùy chỉnh tần số tự do và ổn định.
+**vivo/iQOO Thermal Killer (`v2.9.17-unlock`)** là module **KernelSU / KernelSU Next / APatch / Magisk** giúp gỡ giới hạn nhiệt CPU/GPU và ngăn hệ thống OriginOS/FuntouchOS (`thermal-engine`, `PEM`, `GameWatch RSC FAS`, `msm_performance`, `WALT fmax_cap`) tự ý bóp hoặc ghi đè xung nhịp, giúp **3C CPU Manager**, **Scene**, **FKM** tùy chỉnh tần số tự do và ổn định.
 
 - **100% RAM Runtime (`skip_mount`):** Không chỉnh sửa phân vùng `/system` hay `/vendor`, sạch **Play Integrity**, an toàn cho **TempRoot**, khởi động lại sau khi gỡ là về nguyên bản 100%.
 - **Giữ nguyên bảo vệ sạc & pin:** Tự động bỏ qua toàn bộ `cooling_device` liên quan đến `*chg*`, `*charger*`, `*battery*`, `*usb*`, `*bcl*`.
@@ -30,10 +30,11 @@
 
 ---
 
-## Điểm mới nổi bật trong `v2.9.16-unlock` (gồm cả v2.9.15 → v2.9.7)
+## Điểm mới nổi bật trong `v2.9.17-unlock` (gồm cả v2.9.16 → v2.9.7)
 
 | Hạng mục | Lỗi ở bản trước | Đã sửa |
 | :--- | :--- | :--- |
+| **Ghi chú rõ cho từng công tắc (v2.9.17)** | Mô tả công tắc trong WebUI ngắn và nhiều thuật ngữ; công tắc tăng tốc nằm thứ hai | Mỗi công tắc ghi rõ làm gì và tắt thì sao (4 ngôn ngữ). *Giữ dịch vụ tăng tốc của vivo* xếp cuối, mặc định tắt: đo thực tế vperf có thể giữ sàn xung cao hơn khi một số app đang mở |
 | **Công tắc dịch vụ tăng tốc (v2.9.16)** | *Dừng dịch vụ nhiệt hệ thống* dừng luôn `vivo-vperf-hal-1-0`, dịch vụ nâng xung trong chốc lát khi mở app, cuộn | Công tắc riêng trên WebUI (mặc định tắt) chỉ cho dịch vụ này chạy, dịch vụ nhiệt vẫn bị dừng, trần xung vẫn được giữ. Xung lúc nghỉ sẽ cao hơn một chút |
 | **Khóa lại ngay khi bật màn hình (v2.9.15)** | Tắt màn hình module ngủ 45 giây, bật màn hình giữa chừng thì bus bộ nhớ ở mức thấp tới 45 giây | Khi tắt màn hình vẫn xem màn hình mỗi 2 giây (không fork); bật màn hình là khóa bus / áp xung lại ngay |
 | **Khóa bus bộ nhớ (v2.9.14)** | DDR / LLCC / L3 tự hạ tốc khi tải nhẹ, lúc tải tăng đột ngột CPU/GPU phải chờ dữ liệu | Công tắc trong OriginManager (`--bus-lock 1`) giữ bus ở mức cao nhất; tự thả khi tắt màn hình và ở chế độ Tiết kiệm |
@@ -76,7 +77,7 @@
 
 ## Cài đặt
 
-1. Tải file ZIP phát hành mới nhất: **[vivo_iqoo_thermal_killer_v2.9.16-unlock.zip](https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.16-unlock/vivo_iqoo_thermal_killer_v2.9.16-unlock.zip)**.
+1. Tải file ZIP phát hành mới nhất: **[vivo_iqoo_thermal_killer_v2.9.17-unlock.zip](https://github.com/huyzxr/vivo-iqoo-thermal-killer/releases/download/v2.9.17-unlock/vivo_iqoo_thermal_killer_v2.9.17-unlock.zip)**.
 2. Mở **KernelSU / KernelSU Next / APatch / Magisk** → mục **Mô-đun** → **Cài đặt từ bộ nhớ** → chọn file ZIP vừa tải.
 3. Khởi động lại thiết bị.
 
@@ -89,7 +90,7 @@ cat /data/adb/modules/vivo_iqoo_thermal_killer/thermal_killer.log
 ```sh
 ./build.sh
 ```
-File ZIP đầu ra nằm tại `dist/vivo_iqoo_thermal_killer_v2.9.16-unlock.zip`.
+File ZIP đầu ra nằm tại `dist/vivo_iqoo_thermal_killer_v2.9.17-unlock.zip`.
 
 ---
 
@@ -105,5 +106,5 @@ File ZIP đầu ra nằm tại `dist/vivo_iqoo_thermal_killer_v2.9.16-unlock.zip
 ## Tác giả & Ghi công
 
 - Nền tảng gốc: **酷安: 怎又心存妄想** · **OriginHooks**
-- Vá lỗi, tối ưu hóa (`v2.9.16-unlock`), đóng gói & phát hành: **[@huyzxr](https://github.com/huyzxr)**
+- Vá lỗi, tối ưu hóa (`v2.9.17-unlock`), đóng gói & phát hành: **[@huyzxr](https://github.com/huyzxr)**
 - Giấy phép: [MIT License](LICENSE)
